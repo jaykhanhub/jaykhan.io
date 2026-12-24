@@ -33,13 +33,23 @@ function show(name) {
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-go]');
   if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  e.preventDefault();
+  e.preventDefault(); if (going()) return addEventListener('popstate', () => a.click(), { once: true }); // a picture was closed a blink ago
   const to = a.dataset.go;
   if (to === current) return scrollTo(0, 0);
   if (byHash) location.hash = to; else history.pushState(null, '', to === 'home' ? '/' : `/${to}/`);
   show(to);
 });
-addEventListener('popstate', () => { closeBox(); show(here()); });
+// An open picture is a step of its own, so Back closes it and stays on the page. Closed any other way its step goes too, but a moment later, and who quickly opens the next one keeps it. Only ever one step back at a time: a busy phone takes a while for it, and a second one would leave the site.
+let leave = 0, went = -1e9;
+const going = () => performance.now() - went < 5000; // our own step back is on its way: the browser says so with popstate
+const stepIn = () => { clearTimeout(leave); if (going() || history.state?.box) return; try { history.pushState({ box: true }, ''); } catch { /* a browser may refuse after many in a row: the X still closes it */ } };
+const stepOut = () => { clearTimeout(leave); if (going()) return; leave = setTimeout(() => { if (box || !history.state?.box) return; went = performance.now(); history.back(); }, 80); };
+addEventListener('popstate', () => {
+  const own = going(), step = !!history.state?.box; went = -1e9;
+  if (step && !box) return stepOut(); // Forward after a picture was closed: its step is empty, so off it again, or the next Back would do nothing
+  if (!step && box && own) stepIn(); else if (!step) closeBox(); // own: the next picture was opened while the step of the last one was going
+  show(here());
+});
 addEventListener('hashchange', () => byHash && show(here()));
 // Tabbing brings the whole item into view. Chrome does this by itself; Firefox and Safari can leave most of a tall picture off screen.
 addEventListener('keyup', (e) => { const a = document.activeElement; if (e.key === 'Tab' && a.matches('.view :is(a,button)')) a.scrollIntoView({ block: 'nearest' }); });
@@ -75,6 +85,8 @@ const mac = (() => {
   new ResizeObserver(([e]) => { w = e.contentRect.width; h = e.contentRect.height; if (waiting) place(); show(); }).observe(tube);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; watch(); }).observe(box);
   document.addEventListener('visibilitychange', watch);
+  // A phone can take the graphics memory back from a tab in the background. Until it gives it again the tube would be black, or white with the mark of a broken picture: so the still picture of the bay stands in.
+  for (const [event, gone] of [['webglcontextlost', true], ['webglcontextrestored', false]]) can.addEventListener(event, () => { box.classList.toggle('still', gone); watch(); });
 
   /* ----- day and night ----- */
   const round = document.startViewTransition && !/Firefox\//.test(navigator.userAgent); // the circle needs the browser's own picture of the page. Firefox 162 has that, but leaves it empty in some frames: there the look changes at once
@@ -85,10 +97,12 @@ const mac = (() => {
     const [a, b] = dark ? ['night', 'day'] : ['day', 'night'], late = !booting && !box.classList.contains('on') && (has.day || has.night); box.dataset.face = has[a] || !has[b] ? a : b; box.classList.toggle('on', has.day || has.night);
     if (late) { box.style.animationName = 'none'; box.offsetWidth; box.style.animationName = ''; } // a slow connection, the page is open already: the machine arrives now instead of popping up. Only once: what its screen shows can come later still, and must not take the machine away again
   };
+  /** iPhone: behind its address bar Safari paints the colour of whatever is fixed at the lower edge, and looks at it again only when something fixed comes or goes. After a switch to dark it stayed white there. So a strip of our own lies at that edge (site.css, .edge), and each new look brings a new one. */
+  const edge = () => { const e = $('.edge'); e.replaceWith(e.cloneNode()); };
   const say = () => { key.setAttribute('aria-pressed', dark); label.textContent = key.title = dark ? 'Switch to light mode' : 'Switch to dark mode'; };
   function put(want) {
     dark = want; if (want) root.dataset.night = ''; else delete root.dataset.night; // our own name: some hosts set data-theme themselves
-    $('meta[name=theme-color]').content = want ? '#191817' : '#faf5f5'; keep('jk-night', want ? '1' : null); face(); say();
+    $('meta[name=theme-color]').content = want ? '#191817' : '#faf5f5'; keep('jk-night', want ? '1' : null); face(); say(); edge();
   }
   /** Until everything has arrived, the machine on its way from the start screen included. A browser's picture of a page on the move would show things twice. */
   const settled = () => Promise.allSettled(document.getAnimations().filter((a) => a.id === 'glide' || a.animationName === 'arrive').map((a) => a.finished));
@@ -107,7 +121,7 @@ const mac = (() => {
     t.ready.then(() => { if (back) { put(!want); turn = null; return t.skipTransition(); } circles = [grow('new(root)', (r) => `circle(${r}px at ${x}px ${y}px)`)];
       if (layers) circles.push(grow('new(foot)', (r) => `circle(${r}px at ${x}px ${foot}px)`), grow('old(foot)', (r) => `path(evenodd,"M-9999 -9999H9999V9999H-9999ZM${x - r} ${foot}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z")`)); // the links: the new ones inside the circle, the old ones only outside it
       circles[0].onfinish = end; if (turn) turn.finish = () => circles.forEach((c) => c.finish()); }, end);
-    t.finished.then(end, end);
+    t.finished.then(end, end).then(() => requestAnimationFrame(edge)); // while the circle runs Safari sees its own picture of the page there, not the strip
   }
 
   /* ----- the start screen: the same machine, moved to the middle and enlarged ----- */
@@ -218,11 +232,26 @@ function look() {
   looking ||= requestAnimationFrame(() => {
     looking = 0; if (current === 'home') return;
     const edge = innerHeight * 0.92, end = innerHeight + scrollY >= root.scrollHeight - 2;
-    for (const b of $$('.bit:not(.seen)', views[current])) if (end || b.getBoundingClientRect().top < edge) b.classList.add('seen');
+    for (const b of $$('.bit:not(.seen)', views[current])) if (end || b.getBoundingClientRect().top < edge) { b.classList.add('seen'); $$('img', b).forEach(late); }
   });
+}
+/** A picture that is still on its way when its part of the page arrives fades in once it can be painted, instead of popping up. */
+const late = (i) => { if (i.complete) return; i.classList.add('late'); painted(i).then(() => i.classList.remove('late')); };
+/** When a picture can be painted. Firefox refuses decode() for one it has not begun to load: then its load event counts. */
+const painted = (i) => i.decode().catch(() => i.complete || new Promise((r) => { i.onload = i.onerror = r; }));
+/** The first picture of every page, the next page first, one after the other, once nothing else is waiting: so a page does not open with an empty frame. Not for visitors who save data. */
+async function ahead() {
+  if (navigator.connection?.saveData) return; const l = $$('.case'), at = l.findIndex((v) => v.dataset.view === current) + 1;
+  for (const v of [...l.slice(at), ...l.slice(0, at)]) { const i = $('.fig img', v); i.loading = 'eager'; await painted(i); }
 }
 addEventListener('scroll', look, { passive: true }); addEventListener('resize', look);
 document.addEventListener('animationend', (e) => e.target.classList?.contains('bit') && e.target.classList.add('done'));
+
+/** Stops the page from scrolling. Its scrollbar goes, but the room of it stays free (site.css, --bar), or everything would jump sideways: 15 points on Windows and on a Mac with a mouse, nothing on a phone or a trackpad. */
+function lock() {
+  const d = document.createElement('i'); d.style.cssText = 'position:fixed;width:50px;height:50px;overflow:scroll;visibility:hidden'; document.body.append(d);
+  root.style.setProperty('--bar', `${root.scrollHeight > innerHeight ? d.offsetWidth - d.clientWidth : 0}px`); d.remove(); root.classList.add('locked');
+}
 
 /* ---------- enlarge ---------- */
 let box = null, back = null, set = [], idx = 0;
@@ -233,14 +262,14 @@ function openBox(i, from) {
     back = from; // the button itself: Safari does not focus a button when it is clicked
     box = document.createElement('div'); box.className = 'box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     box.innerHTML = '<button class="box-dim" type="button" aria-label="Close" tabindex="-1"></button><div class="box-stage"></div><button class="box-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>';
-    document.body.append(box); $('.box-dim', box).onclick = $('.box-close', box).onclick = closeBox; $('.box-close', box).focus({ preventScroll: true }); root.classList.add('locked');
-    try { history.pushState({ box: true }, ''); } catch { /* a browser may refuse after many in a row: the X still closes it */ } // a step of its own, so Back closes the picture and stays on the page
+    document.body.append(box); $('.box-dim', box).onclick = $('.box-close', box).onclick = closeBox; $('.box-close', box).focus({ preventScroll: true }); lock();
+    stepIn();
   }
   film.exit(); const copy = set[idx].cloneNode(true), big = $('.play', copy); copy.classList.remove('wide'); $('.box-stage', box).replaceChildren(copy);
   box.setAttribute('aria-label', big ? $('video', big).getAttribute('aria-label') : 'Enlarged picture');
   if (big) { copy.classList.add('film'); film.enter(big); } // the film itself moves in, everything else is a copy
 }
-function closeBox() { if (!box) return; film.exit(); box.remove(); box = null; root.classList.remove('locked'); back?.focus?.({ preventScroll: true }); if (history.state?.box) history.back(); } // closed any other way, its step goes too
+function closeBox() { if (!box) return; film.exit(); box.remove(); box = null; root.classList.remove('locked'); back?.focus?.({ preventScroll: true }); if (history.state?.box) stepOut(); }
 document.addEventListener('click', (e) => { const b = e.target.closest('.open,.grow'); if (!b || box) return; e.stopPropagation(); openBox(plates().indexOf(b.closest('.fig') || b.closest('.phone')), b); });
 addEventListener('keydown', (e) => { if (!box) return; if (e.key === 'Escape') closeBox(); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const n = idx + (e.key === 'ArrowRight' ? 1 : -1); if (set[n]) openBox(n); } if (e.key === 'Tab') { e.preventDefault(); const l = $$(':is(a,button):not([tabindex="-1"])', box).filter((b) => b.getClientRects().length), n = l.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1); l[(n + l.length) % l.length].focus(); } });
 
@@ -307,14 +336,14 @@ const film = (() => {
 
 /* ---------- start ---------- */
 const t0 = performance.now(), after = (ms, v) => new Promise((r) => setTimeout(r, ms, v));
-root.classList.add('locked', 'booting'); if (still()) $('.splash svg').pauseAnimations();
+root.classList.add('booting'); lock(); if (still()) $('.splash svg').pauseAnimations();
 const freeze = (on) => Object.values(views).forEach((v) => { v.inert = on; }); // nothing can be focused behind the loader
 freeze(true); show(here());
 // A reload stays where the visitor was. Browsers do that by themselves, but Firefox gives up when it is busy: so the place is kept here as well.
 const place = (v) => { try { return v === undefined ? sessionStorage.getItem('jk-at') : sessionStorage.setItem('jk-at', v); } catch { return null; } }, [spot, down] = (place() ?? '').split(' ');
 if (performance.getEntriesByType('navigation')[0]?.type === 'reload' && spot === current && scrollY < 1) scrollTo(0, +down);
 addEventListener('pagehide', () => place(`${current} ${Math.round(scrollY)}`));
-if (history.state?.box) history.back(); // reloaded with a picture open: its step goes, so Back is never a dead key
+if (history.state?.box) stepOut(); // reloaded with a picture open: its step goes, so Back is never a dead key
 const been = () => { try { return !!sessionStorage.getItem('jk-in'); } catch { return false; } };
 /** The page arrives: after the loader, or after the start screen. */
 function begin() {
@@ -325,5 +354,5 @@ const first = current === 'home' && !been(), fonts = Promise.race([Promise.all([
 Promise.race([Promise.all([current === 'home' ? mac.start() : false, fonts]).then(([ok]) => ok), after(6000, false)]).then(async (ok) => { // slow connection: after six seconds the page opens as it is, without the start screen
   await after(Math.max(0, 620 - (performance.now() - t0)));
   $('.splash').classList.add('off'); if (first && ok && current === 'home') mac.wait(); else begin();
-  after(280).then(() => $('.splash').remove()); if (current !== 'home') await mac.start(); mac.rest();
+  after(280).then(() => $('.splash').remove()); if (current !== 'home') await mac.start(); mac.rest().then(ahead);
 });
