@@ -1,0 +1,269 @@
+/* Layout, sizes and motion follow mikes.cv (credited on the page). Written from measurements; no code or art reused. */
+@font-face{font-family:Geist;src:url(../fonts/geist-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Geist;src:url(../fonts/geist-medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"DM Mono";src:url(../fonts/dm-mono-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Mono";src:url(../fonts/dm-mono-500.woff2) format("woff2");font-weight:500;font-display:swap}
+
+:root{
+  --day:#faf5f5;--night:#191817;--ground:var(--day);
+  --ink:#17160f;--name:#060606;--body:#434445;--mute:#9b9b9b;--faint:#8c8b82;--rule:#cbc9d6;
+  --blue:#3a53ed;--lit-rgb:44,111,255;--lit:rgb(var(--lit-rgb));
+  --focus:#1e9e52;--card:#fff;--sunk:#efeaea;--hover:rgba(23,22,15,.035);--chip:#f2f0f0;--edge:#fff;
+  --row-title:#313030;--row-line:#666;--link-hover:#5c5b5b;
+  --case-ink:#111;--case-mute:rgba(17,17,17,.48);--gutter:#9a9a9a;--card-line:rgba(17,17,17,.08);--screen-line:rgba(0,0,0,.08);
+  --hint:#777472;--dot-line:#c3c1c1;--dot:#b4b2b2;--dot-row:#a9a7ad;--foot:255,255,255;
+  --sans:Geist,system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace;
+  --col:560px;--rail:-21.5px;--out:cubic-bezier(.23,1,.32,1);--settle:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,3.85,.64,1);color-scheme:light;
+}
+:root[data-night]{
+  --ground:var(--night);--ink:#f2efe9;--name:#f5f3f0;--body:#b9b8b6;--mute:#7d7c7c;--faint:#6e6d66;--rule:#39383f;
+  --blue:#2c6fff;--focus:#35c56d;--card:#242322;--sunk:#211f1f;--hover:rgba(255,255,255,.045);--chip:#2b2928;--edge:rgba(255,255,255,.14);
+  --row-title:#e8e6e3;--row-line:#a3a2a0;--link-hover:#d6d4d1;
+  --case-ink:#f0eeeb;--case-mute:rgba(240,238,235,.48);--gutter:#6f6e6e;--card-line:rgba(255,255,255,.1);--screen-line:rgba(255,255,255,.08);
+  --hint:#928f8c;--dot-line:#4a4848;--dot:#565454;--dot-row:#5a585e;--foot:25,24,23;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--ground);color:var(--ink);font:400 16px/1.55 var(--sans);font-synthesis-weight:none;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img,video,canvas{display:block;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+ol,ul{list-style:none}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:2px}
+.view{outline:none}.view :is(a,button){scroll-margin:24px 0 120px} /* tabbing never leaves the ring under the bottom bar */
+::selection{background:var(--focus);color:var(--ground)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+[hidden]{display:none!important}
+
+/* ---------- home ---------- */
+.home{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+.who{position:fixed;top:72px;left:clamp(24px,calc((100vw - var(--col))/2 - 324px),72px);z-index:3;display:flex;align-items:center;gap:22px;pointer-events:none}
+.who-dots{align-self:stretch;width:8px;flex:none;background:radial-gradient(circle at .8px .8px,var(--rule) .8px,transparent .9px) 0 0/3.2px 3.6px}
+.who-lines{padding:12px 0;font:500 12px/1.8 var(--mono);letter-spacing:1.84px;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.who-lines h1{font:inherit;color:var(--name)}
+.col{width:min(100% - 3rem,var(--col));margin:0 auto;padding:56px 0 168px;flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:48px}
+.intro{width:100%;max-width:460px;margin-top:-30px;text-align:center;--to:.8}
+.tag{font-weight:500;line-height:1.8;letter-spacing:-.12px;color:var(--name)}
+.sub{line-height:1.6;letter-spacing:-.12px;color:var(--body);opacity:.8}
+
+/* The Macintosh: the live screen, over it the picture of the machine by day or by night, which has a hole where the glass is, and one button over the whole of it. So whatever the screen shows ends exactly where the plastic begins. The five numbers come from art/macintosh/frame.json, the ones with a p are for the phone picture (no mouse, or everything would be too small). */
+.mac{--tall:min(clamp(350px,51vh,620px),(100vw - 2rem)/var(--r));position:relative;z-index:6;flex:none;width:calc(var(--tall)*var(--r));aspect-ratio:var(--r);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mac picture{position:absolute;inset:0;pointer-events:none;display:none}.mac img{width:100%;height:100%;object-fit:contain} /* contain here and cover on a phone: both pictures show the machine at the same size for their height, so while the other one loads (a window gets narrow, a phone is turned) the old one still fits */
+.mac:not([data-face]) .day,.mac[data-face=day] .day,.mac[data-face=night] .night{display:block} /* js/site.js picks: the one of this look, or the other as long as that is loading */
+.mac-key{position:absolute;z-index:-1;left:27.6%;top:.6%;width:44.8%;height:76%;border-radius:14px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.mac-key::after{content:"";position:absolute;left:-25%;top:100%;width:184%;height:28%} /* the computer is the button, keyboard and mouse belong to it. It lies behind the pictures, which let every click through, so the ring of the Tab key passes behind the keyboard and not across its keys */
+.tube{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);pointer-events:none;background:#0c0c0d}.mac:not(.on) :is(.tube,picture){visibility:hidden} /* a little larger than the hole. It waits for the first picture of the machine, or it would hang in the air. And a picture that never comes leaves no empty frame */
+.tube canvas{position:absolute;inset:0;width:100%;height:100%}
+.glass{position:absolute;inset:0} /* the shine on the glass, over the live picture. Both are loaded from the start, so nothing comes late when the look changes */
+.glass::before,.glass::after{content:"";position:absolute;inset:0;background:url(../img/mac-day-glass.webp) center/100% 100%}.glass::after{background-image:url(../img/mac-night-glass.webp)}
+.glass::after,:root[data-night] .glass::before{opacity:0}:root[data-night] .glass::after{opacity:1}
+.mac.still .tube{background:url(../img/bay-day.webp) center/100% 100%,url(../img/bay-night.webp) center/100% 100%}:root[data-night] .mac.still .tube{background-image:url(../img/bay-night.webp),url(../img/bay-day.webp)}.mac.still canvas{display:none} /* where the graphics card cannot draw */
+
+/* The start screen: the same machine, moved to the middle and enlarged by js/site.js. Everything else waits, unseen. */
+.gate{position:fixed;inset:0;z-index:8;pointer-events:none}
+.gate button{pointer-events:auto;position:absolute;bottom:clamp(20px,5.2vh,56px);padding:8px 12px;font-weight:500;font-size:14px;line-height:1.5;letter-spacing:-.01em;color:var(--hint);animation:arrive .5s var(--out) .5s both}
+.gate-in{left:0;right:0;width:max-content;margin:0 auto}.gate-skip{right:clamp(8px,2vw,28px)}
+.gate-in{background:linear-gradient(100deg,var(--hint) 42%,var(--name) 50%,var(--hint) 58%) 100% 0/280% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:arrive .5s var(--out) .5s both,glint 3.2s linear 1s infinite!important}
+.gate-skip:hover{color:var(--name)}
+@keyframes glint{to{background-position:0 0}}
+.gated,.gated .mac-key{cursor:pointer}.gated .mac{animation:none!important;will-change:transform}
+.who,.path,.mist,.foot{transition:opacity .5s var(--out) .35s}.gated :is(.who,.path,.mist,.foot){opacity:0;visibility:hidden;transition:none}
+
+/* Day to night and back: the new look opens as a circle out of the Macintosh screen, over the old one. Both stay at full strength, so nothing fades or disappears. js/site.js moves the circle. */
+::view-transition{pointer-events:none}
+::view-transition-group(*),::view-transition-image-pair(*),::view-transition-old(*),::view-transition-new(*){animation:none;mix-blend-mode:normal}
+/* Only Safari understands this font. Its picture of the page has no blur in it, so the words behind the bottom links turned sharp for as long as the circle ran. There the five layers of blur, and the links in front of them, lie over the picture as parts of their own. The blur begins under the Macintosh (--cut), which stands in front of it. */
+@supports (font:-apple-system-body){
+  .home .mist i:nth-child(1){view-transition-name:mist1}.home .mist i:nth-child(2){view-transition-name:mist2}.home .mist i:nth-child(3){view-transition-name:mist3}.home .mist i:nth-child(4){view-transition-name:mist4}.home .mist i:nth-child(5){view-transition-name:mist5}.foot{view-transition-name:foot}
+  ::view-transition-group(mist1){--b:.6px;--m:92%;--n:100%}::view-transition-group(mist2){--b:1.5px;--m:55%;--n:80%}::view-transition-group(mist3){--b:3px;--m:35%;--n:60%}::view-transition-group(mist4){--b:6px;--m:20%;--n:42%}::view-transition-group(mist5){--b:12px;--m:8%;--n:25%}
+  ::view-transition-group(mist1),::view-transition-group(mist2),::view-transition-group(mist3),::view-transition-group(mist4),::view-transition-group(mist5){-webkit-backdrop-filter:blur(var(--b));backdrop-filter:blur(var(--b));-webkit-mask-image:linear-gradient(to top,#000 0,#000 var(--m),transparent var(--n));mask-image:linear-gradient(to top,#000 0,#000 var(--m),transparent var(--n));clip-path:inset(var(--cut,0px) 0 0)}
+}
+
+/* version history: a disk, and the line that runs from it through every job */
+.track{position:relative;width:100%;display:flex;flex-direction:column;gap:36px;--dent:0px}
+.plan{position:absolute;left:-21px;top:-108px;width:84px;text-align:center;color:var(--blue)}
+.plan span{display:block;font:500 8px/8px var(--mono);letter-spacing:.78px;text-transform:uppercase;white-space:nowrap} /* 8px and not 6px like the reference: this line and the version numbers say what the list is, so they can be read. Exactly as wide as its place: Firefox broke it into two lines */
+.plan svg{display:block;width:16px;height:16px;margin:10px auto 0}
+.path{position:absolute;left:calc(var(--rail) - .5px);top:-65px;bottom:var(--tail,24px);width:1px;--curve:0;--run:0}
+.path-turn{position:absolute;left:0;top:0;width:44px;height:110px;overflow:visible;fill:none;stroke-linecap:round}
+.path-turn .dash{stroke:var(--rule);stroke-dasharray:2 3.5}
+.path-turn .glow{stroke:var(--lit);stroke-width:1.25;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--curve));filter:drop-shadow(0 0 3px rgba(var(--lit-rgb),.2))}
+.path-line{position:absolute;left:0;top:110px;bottom:0;width:1px;background:linear-gradient(var(--rule) 0 2px,transparent 2px 5.5px) 0 0/1px 5.5px}
+.path-fill{position:absolute;inset:0 0 auto;height:calc(var(--run)*100%);background:var(--lit);box-shadow:0 0 4px rgba(var(--lit-rgb),.2),0 0 10px rgba(var(--lit-rgb),.2),0 0 20px rgba(var(--lit-rgb),.14);opacity:min(1,calc(var(--run)*60))}
+.path-fill::after{content:"";position:absolute;left:50%;bottom:0;width:5px;height:5px;margin:0 0 -2.5px -2.5px;border-radius:50%;background:var(--lit);box-shadow:0 0 5px 1px rgba(var(--lit-rgb),.2),0 0 12px 3px rgba(var(--lit-rgb),.2);opacity:min(1,calc((1 - var(--run))*25))}
+.path-tip{position:absolute;left:50%;bottom:-1px;width:7px;height:3px;transform:translate(-50%);overflow:visible;fill:none;stroke:var(--blue);stroke-linecap:round;stroke-linejoin:round}
+.dot{position:absolute;left:calc(var(--rail) - var(--dent));top:50%;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;z-index:1;background:var(--ground);border:1px solid var(--dot-line);transition:border-color .3s var(--out);--wide:2.4}
+.dot::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;transform:translate(-50%,-50%);border-radius:50%;background:var(--dot);transition:background-color .3s var(--out)}
+.dot::before{content:"";position:absolute;left:50%;top:50%;width:100%;height:100%;border-radius:50%;border:1px solid var(--blue);transform:translate(-50%,-50%);opacity:0;pointer-events:none}
+.dot.small{width:5px;height:5px;border:0;background:var(--dot-row);transition:background-color .3s var(--out);--wide:3.6}
+.dot.small::after{content:none}
+.dot.on{border-color:var(--blue)}.dot.on::after,.dot.small.on{background:var(--blue)}
+.dot.on::before{animation:ping .72s var(--out)}
+@keyframes ping{0%{opacity:.45;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(var(--wide))}}
+
+.jobs{width:100%;display:flex;flex-direction:column;gap:36px}
+.job{position:relative;display:flex;flex-direction:column}
+.faces{display:flex;align-items:center;margin-bottom:6px}
+.face{position:relative;display:block;flex:none;padding-bottom:6px;margin-bottom:-6px;transition:z-index 0s .32s} /* the area under the pointer stays still and reaches past the bounce: in Safari a logo that bounces onto the pointer would lift, drop and lift for ever. In front until it is back down */
+.face+.face{margin-left:-2px} /* 6px on the reference, but there the next circle covers the edge of the logo before it */
+.face>*{display:flex;width:28px;height:28px;border-radius:50%;overflow:hidden;border:.5px solid var(--edge);box-shadow:0 0 0 1px var(--edge);transform:translateY(var(--up,0)) scale(var(--big,1));transition:transform .32s var(--spring);will-change:transform}
+.faces.lifted .face{transition:none}.faces.lifted .face>*{transition-timing-function:var(--settle)}
+.face img{width:100%;height:100%;object-fit:cover;transform:scale(1.02)}
+.head{position:relative;display:flex;align-items:center;gap:10px}
+.year{position:absolute;left:-70px;top:50%;transform:translateY(-50%);width:33px;text-align:center;font-family:var(--mono);font-weight:500;text-transform:uppercase;color:var(--mute)}
+.year i{display:block;font-style:normal;font-size:8px;line-height:9px;letter-spacing:.9px;white-space:nowrap}
+.year b{display:block;font-weight:500;font-size:12px;line-height:14px;letter-spacing:1.05px}
+.name{font-weight:500;line-height:1.8;letter-spacing:-.12px;color:var(--name)}
+a.name:hover{text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
+.now{font:500 12px/.99 var(--mono);letter-spacing:.96px;text-transform:uppercase;color:var(--blue);padding-top:3px;text-decoration:none}
+.role{font-weight:500;line-height:1.6;letter-spacing:-.12px;color:var(--body);margin-bottom:2px}
+.what{line-height:1.6;letter-spacing:-.12px;color:var(--body);opacity:.8}
+.rows{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.row{position:relative;display:flex;align-items:center;gap:7px;padding:2px 15px;border-radius:16px;transition:background-color .26s var(--out)}
+.row:hover{background:var(--hover)}
+.shots{position:relative;width:66px;height:63px;flex:none}
+.shots span{position:absolute;left:50%;top:50%;background:var(--card);border:1.5px solid var(--edge);border-radius:2.5px;overflow:hidden;box-shadow:0 .85px 5px rgba(0,0,0,.1),0 .43px 1.3px rgba(0,0,0,.06);transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--k,1));transition:transform .38s var(--settle)}
+.shots img{width:100%;height:100%;object-fit:cover}
+.shots>:nth-child(1){width:25.7px;height:34.1px;z-index:1;--x:-13.7px;--y:-.8px;--r:-9.94deg}
+.shots>:nth-child(2){width:35px;height:46.3px;z-index:3;--x:-1.6px;--y:-.7px;--r:0deg}
+.shots>:nth-child(3){width:30px;height:39.7px;z-index:2;--x:11.3px;--y:.5px;--r:7.21deg}
+.row:hover .shots>:nth-child(1){--x:-18px;--y:-3px;--r:-15deg}
+.row:hover .shots>:nth-child(2){--y:-3px;--k:1.03}
+.row:hover .shots>:nth-child(3){--x:15.5px;--y:-2px;--r:12deg}
+.row-text{display:flex;flex-direction:column;justify-content:center;flex:1 0 0;min-width:0}
+.row-text b{font-weight:500;font-size:14px;line-height:17.5px;color:var(--row-title)}
+.row-text span{font-weight:500;font-size:13px;line-height:21.13px;color:var(--row-line)}
+.bye{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:24px}
+.bye-text{flex:1 1 260px;min-width:min(100%,260px)}
+.narrow{display:none}.bye b{display:block;font-weight:500;line-height:1.6;letter-spacing:-.12px;color:var(--body)}
+.bye p{font-size:14px;line-height:1.6;letter-spacing:-.12px;color:var(--body);opacity:.8}
+.bye p a{text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
+.bye p a:hover{text-decoration-color:currentColor}
+
+/* footer: soft blur under a row of links */
+.mist,.foot{position:fixed;left:0;right:0;bottom:0}
+.mist{height:160px;z-index:4;pointer-events:none}
+.mist i{position:absolute;inset:0;-webkit-backdrop-filter:blur(var(--b));backdrop-filter:blur(var(--b));-webkit-mask-image:linear-gradient(to top,#000 0,#000 var(--m),transparent var(--n));mask-image:linear-gradient(to top,#000 0,#000 var(--m),transparent var(--n))}
+.mist i:nth-child(1){--b:.6px;--m:92%;--n:100%}.mist i:nth-child(2){--b:1.5px;--m:55%;--n:80%}.mist i:nth-child(3){--b:3px;--m:35%;--n:60%}.mist i:nth-child(4){--b:6px;--m:20%;--n:42%}.mist i:nth-child(5){--b:12px;--m:8%;--n:25%}
+.mist::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(var(--foot),.9),rgba(var(--foot),.55) 45%,rgba(var(--foot),0))}
+.foot{z-index:7;pointer-events:none;padding:44px 0 32px;display:flex;align-items:center;justify-content:center;gap:17px}
+.foot a{pointer-events:auto;display:inline-flex;padding:2px 10px;border-radius:999px;font:500 12px/1.8 var(--mono);letter-spacing:2.16px;text-transform:uppercase;color:var(--mute);transition:color .16s var(--out),background-color .16s var(--out)}
+.foot a:hover{color:var(--link-hover);background:var(--chip)}
+.foot a span{transition:transform .16s var(--out)}.foot a:hover span{transform:scale(1.05)}
+
+/* arrivals */
+@keyframes arrive{0%{opacity:0;filter:blur(8px);transform:translateY(-12px) scale(.985)}to{opacity:var(--to,1);filter:blur(0);transform:none}}
+.in,.job{animation:arrive .4s var(--out) both;animation-delay:var(--wait,0ms)}
+.booting .in,.booting .job,.booting .bit{animation-play-state:paused!important}
+.entering :is(.in,.job){animation-delay:calc(var(--wait,0ms) + 300ms)} /* from the start screen: the words come once the machine has passed */
+.splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--ground);transition:opacity .28s ease,filter .28s ease}
+.splash.off{opacity:0;filter:blur(6px);pointer-events:none}
+.splash svg{width:60px;height:60px;animation:mark .62s var(--out) both}
+@keyframes mark{0%{transform:scale(.72);opacity:0}to{transform:none;opacity:1}}
+html.locked,html.locked body{overflow:hidden}
+
+/* ---------- project pages ---------- */
+.case{min-height:100vh;min-height:100svh;padding:96px 0 168px;background:var(--ground)}
+.flow{display:flex;flex-direction:column;isolation:isolate} /* keeps every picture, and its invisible enlarge button, under the bottom bar */
+.bit{animation:arrive .4s var(--out) both paused;animation-delay:var(--wait,0ms)}
+.bit.seen{animation-play-state:running}.bit.done{animation:none}
+.slim{width:min(100% - 3rem,512px);margin:0 auto}
+.lead{display:flex;flex-direction:column;gap:5px;padding-top:44px}
+.when{display:flex;align-items:center;gap:8.8px;font-weight:500;font-size:13px;line-height:1.8182;letter-spacing:.08em;text-transform:uppercase;color:var(--case-mute)}
+.when i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.6}
+.case h1{padding-top:4px;font-weight:500;font-size:16px;line-height:1.4286;letter-spacing:-.0064em;color:var(--case-ink)}
+.blurb{font-weight:500;font-size:12px;line-height:1.6667;letter-spacing:-.0075em;color:var(--case-mute)}
+.over{position:relative;padding:12px 0 25.6px}
+.over h2{position:absolute;left:-104px;top:12px;width:80px;text-align:right;font:500 14px/1.8 var(--mono);letter-spacing:.0733em;text-transform:uppercase;color:var(--gutter)}
+.over p{font-weight:500;line-height:1.5;letter-spacing:-.0064em;color:var(--case-ink)}
+.deep{display:flex;flex-direction:column;gap:7px;padding:10px 0 7px}
+.deep h2{font-weight:500;font-size:16px;line-height:1.4286;letter-spacing:-.0064em;color:var(--case-ink)}
+.deep p{line-height:1.6;color:var(--case-ink)}
+/* Picture sizes. Up to a 1440px window they are the reference's own. There they stop, ours keep their share of a bigger window. Every picture fits the height, sits on the middle line of the text, and stays 16px from the edges of a phone. tools/audit-sizes.mjs checks it. */
+.case{--fig-wide:clamp(759px,min(759px + (100vw - 1440px)*.62,100vh),1280px);--fig-slim:clamp(563px,563px + (100vw - 1440px)*.3,780px)}
+.fig{--shape:var(--ar,1.8641);--w:min(100vw - 2rem,var(--fig-slim),76vh*var(--shape));display:flex;flex-direction:column;gap:8px;padding:12px 0 22px;width:var(--w);margin-inline:calc(50% - var(--w)/2)}
+.fig.wide{width:auto;margin:0;align-items:center;padding-inline:24px}
+.fig.wide .fig-card,.fig.wide figcaption{width:100%;max-width:var(--fig-wide)}
+figcaption{text-align:center}
+.fig-card{display:block;padding:7px;background:var(--card);border:1px solid var(--card-line);border-radius:6px;box-shadow:0 2px 4px rgba(0,0,0,.1),0 1px 1.5px rgba(0,0,0,.06)}
+.fig-screen{display:block;position:relative;aspect-ratio:var(--shape);border-radius:3px;overflow:hidden;container-type:inline-size}
+.fig-screen::after{content:"";position:absolute;inset:0;border:1px solid var(--screen-line);border-radius:inherit;pointer-events:none}
+.fig-screen img,.fig-screen>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--sunk)}
+figcaption,.phones-cap,.blurb,.deep p,.over p,.what,.bye p{text-wrap:pretty} /* no last line with a single word */
+.tie{white-space:nowrap}
+figcaption,.phones-cap{font-weight:500;font-size:13px;line-height:1.8182;letter-spacing:-.0082em;color:var(--case-mute)}
+figcaption a,.phones-cap a,.deep p a{text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
+figcaption a:hover,.phones-cap a:hover,.deep p a:hover{color:var(--case-ink)}
+.phones{--per-row:2;--gap:13.2px;--pw:clamp(214.5px,min(214.5px + (100vw - 1440px)*.15,27vh),306px);padding:13.2px 26.4px 26.4px}
+.phones.four{--per-row:4;--pw:min(max(214.5px,(var(--fig-wide) - 3*var(--gap))/4),(100vw - 52.8px - 3*var(--gap))/4)} /* four are as wide as the opener */
+.phones>div{display:grid;grid-template-columns:repeat(var(--per-row),var(--pw));gap:var(--gap);width:fit-content;margin:0 auto}
+@media(max-width:700px){.fig.wide,.phones{padding-inline:1rem}.phones,.phones.four{--per-row:2;--gap:4px;--pw:min(214.5px,(100vw - 2rem - var(--gap))/2)}} /* phones: every picture equally wide, app screens two by two with their edges on the edges of the text */
+.phones-cap{margin-top:14px;text-align:center;text-wrap:balance}
+.phone{position:relative;flex:none;width:var(--pw);height:calc(var(--pw)*1.9949);container-type:inline-size}
+.phone::before{content:"";position:absolute;inset:4.11cqw 3.59cqw 3.59cqw 4.62cqw;border-radius:15.2cqw;background:#050506;box-shadow:inset 0 0 0 .22cqw #2b2c2e,inset 0 0 0 .95cqw #6c6e72,inset 0 0 0 1.15cqw #242527}
+.phone::after{content:"";position:absolute;inset:0;pointer-events:none;--b:linear-gradient(#55575b,#55575b);background:var(--b) 4.1cqw 41cqw/.52cqw 6.8cqw,var(--b) 4.1cqw 55.3cqw/.52cqw 15cqw,var(--b) 4.1cqw 74.7cqw/.52cqw 15cqw,var(--b) 96.41cqw 67.5cqw/.4cqw 20.5cqw;background-repeat:no-repeat}
+.phone-screen{position:absolute;z-index:1;left:7.18%;top:3.47%;width:86.15%;height:93.32%;border-radius:calc(var(--pw)*.12308);overflow:hidden;background:var(--sunk)}
+.phone-screen::before{content:"";position:absolute;z-index:9;left:50%;top:3.59cqw;width:25.4cqw;height:6.8cqw;margin-left:-12.45cqw;border-radius:9cqw;background:#050506}
+.phone-screen img{width:100%;height:100%;object-fit:cover;object-position:top}
+.open{position:absolute;inset:0;width:100%;height:100%;cursor:zoom-in;border-radius:inherit;z-index:8}.phone .open{border-radius:calc(var(--pw)*.1538)}
+.grow{position:absolute;right:14px;bottom:14px;z-index:8;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;cursor:zoom-in;transition:background-color .16s var(--out),transform .16s var(--out)}
+.grow svg{width:45%;height:45%}.grow:hover{background:rgba(0,0,0,.6);transform:scale(1.08)}
+.snd{position:absolute;right:56px;bottom:14px;z-index:8;min-width:34px;height:34px;padding:0 8px;display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.3);border-radius:17px;background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-weight:500;font-size:13px;line-height:1;letter-spacing:-.01em;white-space:nowrap;visibility:hidden;opacity:0;transition:background-color .16s var(--out),opacity .22s var(--out),visibility .22s}
+.snd svg{flex:none;width:16px;height:16px}.snd:hover{background:rgba(0,0,0,.6)}.play.on .snd,.box .snd{visibility:visible;opacity:1}
+.snd b{display:none;padding-right:3px;font-weight:500}.ask .snd b{display:block}.snd .cross,.mute .snd .waves{display:none}.mute .snd .cross{display:inline}
+.play{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.play::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(6,6,7,.92),rgba(6,6,7,.66) 9%,rgba(6,6,7,.34) 20%,rgba(6,6,7,.14) 34%,rgba(6,6,7,.05) 55%);transition:opacity .26s var(--out)}
+.play-hint{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;gap:.6em;padding:0 56px 12px 12px;color:rgba(255,255,255,.62);font-weight:500;font-size:clamp(10px,2.1cqw,17px);line-height:1.2;letter-spacing:-.01em;pointer-events:none;transition:opacity .22s var(--out)}
+.play-hint b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#fff}.play-hint span{flex:none}.play-hint svg{flex:none;width:1.35em;height:1.35em;color:#2f7bff}
+.play.on::before,.play.on .play-hint{opacity:0}
+.tap,.load{display:none}@media(hover:none){.hov{display:none}.tap{display:inline}}
+.play.wait :is(.hov,.tap){display:none}.play.wait .load{display:inline}.play.on.wait::before,.play.on.wait .play-hint{opacity:1}
+.go{display:none;position:absolute;inset:0;z-index:3;width:100%;height:100%;border-radius:inherit}.box .go{display:block}.go:focus-visible{outline-offset:-5px}
+.pill{position:fixed;left:0;right:0;bottom:30px;width:max-content;max-width:calc(100% - 24px);margin-inline:auto;z-index:5;display:flex;align-items:center;gap:6px;height:60px;padding:5px;border-radius:999px;background:rgba(120,117,117,.86);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);box-shadow:0 4px 12px rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.1);color:#fff}
+.pill a{display:inline-flex;align-items:center;justify-content:center;height:50px;border:1px solid rgba(255,255,255,.22);border-radius:999px;transition:background-color .26s ease-in-out}
+.pill a:hover{background:rgba(0,0,0,.22)}
+.pill .side{flex-direction:column;gap:1px;min-width:100px;padding:0 23px}
+.pill .prev{align-items:flex-end}.pill .next{align-items:flex-start}
+.pill .home-btn{width:50px;flex:none;border-radius:50%}.pill .home-btn svg{width:22px;height:22px}
+.pill small{display:inline-flex;align-items:center;gap:4px;font-weight:500;font-size:9px;line-height:1;letter-spacing:1.6px;text-transform:uppercase;color:#d7cccc}
+.pill small svg{width:9px;height:9px}
+.pill span{display:grid;font-weight:500;font-size:14px;line-height:1.25;letter-spacing:-.2px;white-space:nowrap}
+.pill span>*{grid-area:1/1}.pill .prev span{text-align:right}
+.pill span i{height:0;overflow:hidden;visibility:hidden;font-style:normal}
+.box{position:fixed;inset:0;z-index:20;display:grid;place-items:center}
+.box-dim{position:absolute;inset:0;width:100%;background:rgba(12,10,10,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:zoom-out;animation:fade .2s var(--out) both}
+@keyframes fade{0%{opacity:0}}
+.box-stage{position:relative;z-index:1;animation:lift .26s var(--out) both}
+@keyframes lift{0%{opacity:0;transform:scale(.96) translateY(8px)}}
+.box .phone{--pw:min(calc(66vh/1.995),76vw)}
+.box .fig{--fw:min(calc(66vh*var(--shape)),calc(100vw - 32px),138vh);width:auto;margin:0;padding:0;align-items:center}
+.box .fig-card{width:max-content!important;max-width:none!important}.box .fig-screen{width:var(--fw)} /* 138vh: as wide as the openers, so a flat card with three logos does not run to the window's edges */
+.box figcaption{max-width:var(--fw);font-size:16px;line-height:1.6;color:rgba(255,255,255,.72)}.box figcaption a:hover{color:#fff}
+.box .open,.box .grow{display:none}
+.box .film{--fw:min(calc(86vh*var(--shape)),max(calc(100vw - 150px),min(94vw,calc((100vh - 190px)*var(--shape)))))}.box .snd{right:14px} /* the film fills the window, with room for the X beside it or above it */
+.box-close{position:absolute;top:26px;right:26px;z-index:2;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);color:rgba(255,255,255,.78);transition:background-color .16s var(--out),color .16s var(--out);animation:fade .2s var(--out) both}
+.box-close:hover{background:rgba(255,255,255,.18);color:#fff}.box-close svg{width:16px;height:16px}
+
+/* ---------- smaller screens ---------- */
+@media(max-width:1255px){
+  .who{position:static;align-self:center;padding:40px 0 0;gap:0;pointer-events:auto}
+  .who-dots{display:none}.who-lines{padding:0;text-align:center}
+  .col{padding-top:20px}.intro{margin-top:-34px}
+}
+@media(max-width:860px){.over{display:flex;flex-direction:column;gap:6px}.over h2{position:static;width:auto;text-align:left}}
+@media(max-width:760px){
+  .track{--rail:3.5px;--dent:32px;gap:44px;margin-top:97px}
+  .jobs{gap:48px}.plan{left:calc(50% - 42px);top:-117px}
+  .path{top:-74px}.path-line{top:75px}
+  .job,.bye{padding-left:var(--dent)}.year{left:auto;right:-1px;text-align:right} /* no room on the left: version and year stand at the end of the same line */
+}
+@media(max-width:620px){
+  .mac{--tall:min(56vh,(100vw - 2rem)/var(--pr),430px);width:calc(var(--tall)*var(--pr));aspect-ratio:var(--pr)}.mac img{object-fit:cover}.tube{left:var(--px);top:var(--py);width:var(--pw);height:var(--ph)}
+  .mac-key{left:17.5%;width:65%}.mac-key::after{left:-23%;width:146%}
+  .col{padding-top:2vh;gap:40px}.broad{display:none}.narrow{display:inline}.sub{text-wrap:balance}
+  .row{padding-inline:8px}.foot{gap:4px}.foot a{font-size:10px;letter-spacing:1.1px;padding:2px 6px}
+  .case{padding-top:64px}.lead{padding-top:24px}
+  .fig{--shape:var(--ar-small,var(--ar,1.8641))}.box figcaption{font-size:14px}
+}
+@media(max-width:374px){.row{padding-right:0}.row-text span{letter-spacing:-.15px}.role{letter-spacing:-.35px}.when{gap:6px;letter-spacing:.05em}} /* narrow Android phones: a touch tighter, so one line stays one line */
+@media(max-height:480px) and (min-width:621px){.who{position:fixed;top:20px;left:24px;align-self:auto;padding:0;gap:16px;pointer-events:none}.who-dots{display:block}.who-lines{text-align:left}.col{padding-top:14px}.mac{--tall:calc(100svh - 104px)}} /* a phone held sideways: the name stands beside the machine, so all of it shows above the links */
+@media(max-height:480px) and (orientation:landscape){.box-close{top:8px;right:8px}.box .phone{--pw:calc(94vh/1.995)}.box .fig{--fw:min(calc(82vh*var(--shape)),calc(100vw - 110px))}} /* a phone held sideways: nearly the full height, or enlarging would make a picture smaller, and clear of the X */
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
