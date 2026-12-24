@@ -9,20 +9,19 @@ let booting = true;
 const views = Object.fromEntries($$('.view').map((v) => [v.dataset.view, v]));
 const byHash = root.dataset.routes === 'hash';
 const here = () => {
-  const n = (byHash ? location.hash.slice(1) : location.pathname.replace(/^\/|\/$/g, '')) || 'home';
-  if (views[n]) return n;
-  if (!byHash) history.replaceState(null, '', '/'); // an address we do not have goes home
-  return 'home';
+  const n = (byHash ? location.hash.slice(1) : location.pathname.replace(/index\.html$/, '').replace(/^\/|\/$/g, '')).toLowerCase() || 'home', name = views[n] ? n : 'home', path = name === 'home' ? '/' : `/${name}/`;
+  if (!byHash && location.pathname !== path) history.replaceState(null, '', path + (views[n] ? location.search + location.hash : '')); // typed with a capital letter: still the right page. An address we do not have goes home
+  return name;
 };
 let current = null;
 function show(name) {
   if (name === current) return;
-  current = name; if (name !== 'home') mac.enter(); // Back or Forward on the start screen: it goes, the project page comes
+  const first = current === null; current = name; if (name !== 'home') mac.enter(); // Back or Forward on the start screen: it goes, the project page comes
   for (const [n, v] of Object.entries(views)) v.hidden = n !== name;
   const v = views[name];
   document.title = v.dataset.title;
   closeBox(); film.stop(true);
-  scrollTo(0, 0);
+  if (!first) scrollTo(0, 0); // on a reload the browser itself goes back to where the visitor was
   // Replay the arrival, the way a fresh page does.
   $$('.bit', v).forEach((b) => b.classList.remove('seen', 'done'));
   $$('.in,.job', v).forEach((b) => { b.style.animationName = 'none'; b.offsetWidth; b.style.animationName = ''; });
@@ -311,6 +310,10 @@ const t0 = performance.now(), after = (ms, v) => new Promise((r) => setTimeout(r
 root.classList.add('locked', 'booting'); if (still()) $('.splash svg').pauseAnimations();
 const freeze = (on) => Object.values(views).forEach((v) => { v.inert = on; }); // nothing can be focused behind the loader
 freeze(true); show(here());
+// A reload stays where the visitor was. Browsers do that by themselves, but Firefox gives up when it is busy: so the place is kept here as well.
+const place = (v) => { try { return v === undefined ? sessionStorage.getItem('jk-at') : sessionStorage.setItem('jk-at', v); } catch { return null; } }, [spot, down] = (place() ?? '').split(' ');
+if (performance.getEntriesByType('navigation')[0]?.type === 'reload' && spot === current && scrollY < 1) scrollTo(0, +down);
+addEventListener('pagehide', () => place(`${current} ${Math.round(scrollY)}`));
 if (history.state?.box) history.back(); // reloaded with a picture open: its step goes, so Back is never a dead key
 const been = () => { try { return !!sessionStorage.getItem('jk-in'); } catch { return false; } };
 /** The page arrives: after the loader, or after the start screen. */
@@ -318,7 +321,7 @@ function begin() {
   booting = false; freeze(false); root.classList.remove('locked', 'booting');
   if (current === 'home') { countUp(); timeline.measure(true); } look();
 }
-const first = current === 'home' && !been(), fonts = Promise.all([document.fonts.load('400 16px Geist'), document.fonts.load('500 16px Geist'), document.fonts.load('500 12px "DM Mono"')]);
+const first = current === 'home' && !been(), fonts = Promise.race([Promise.all([document.fonts.load('400 16px Geist'), document.fonts.load('500 16px Geist'), document.fonts.load('500 12px "DM Mono"')]), after(1500)]); // a font that hangs does not hold up the page: the words stand there in the system's own font until it comes
 Promise.race([Promise.all([current === 'home' ? mac.start() : false, fonts]).then(([ok]) => ok), after(6000, false)]).then(async (ok) => { // slow connection: after six seconds the page opens as it is, without the start screen
   await after(Math.max(0, 620 - (performance.now() - t0)));
   $('.splash').classList.add('off'); if (first && ok && current === 'home') mac.wait(); else begin();
