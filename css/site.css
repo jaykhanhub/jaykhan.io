@@ -49,7 +49,7 @@ ol,ul{list-style:none}
 
 /* The Macintosh: the live screen, over it the picture of the machine by day or by night, which has a hole where the glass is, and one button over the whole of it. So whatever the screen shows ends exactly where the plastic begins. The five numbers come from art/macintosh/frame.json, the ones with a p are for the phone picture (no mouse, or everything would be too small). */
 /* 51% of the height of the window, or in a low one as much as leaves the words under it sharp, above the strip behind the links. --rest is all else that stands there */
-.mac{--rest:327px;--tall:min(clamp(240px,100*var(--v) - var(--rest),max(350px,min(51vh,620px))),(100vw - 2rem)/var(--r));position:relative;z-index:6;flex:none;width:calc(var(--tall)*var(--r));aspect-ratio:var(--r);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mac{--rest:353px;--tall:min(clamp(224px,100*var(--v) - var(--rest),max(350px,min(51vh,620px))),(100vw - 2rem)/var(--r));position:relative;z-index:6;flex:none;width:calc(var(--tall)*var(--r));aspect-ratio:var(--r);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .mac picture{position:absolute;inset:0;pointer-events:none;display:none}.mac img{width:100%;height:100%;object-fit:contain} /* contain here and cover on a phone: both pictures show the machine at the same size for their height, so while the other one loads (a window gets narrow, a phone is turned) the old one still fits */
 .mac:not([data-face]) .day,.mac[data-face=day] .day,.mac[data-face=night] .night{display:block} /* js/site.js picks: the one of this look, or the other as long as that is loading */
 .mac-key{position:absolute;z-index:-1;left:27.6%;top:.6%;width:44.8%;height:76%;border-radius:14px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.mac-key::after{content:"";position:absolute;left:-25%;top:100%;width:184%;height:28%} /* the computer is the button, keyboard and mouse belong to it. It lies behind the pictures, which let every click through, so the ring of the Tab key passes behind the keyboard and not across its keys */
@@ -258,7 +258,7 @@ figcaption a,.phones-cap a,.deep p a{text-decoration:underline;text-decoration-c
 @media(max-width:1255px){
   .who{position:static;align-self:center;padding:40px 0 0;gap:0;pointer-events:auto}
   .who-dots{display:none}.who-lines{padding:0;text-align:center}
-  .col{padding-top:20px}.intro{margin-top:-34px}.mac{--rest:413px}
+  .col{padding-top:20px}.intro{margin-top:-34px}.mac{--rest:439px}
 }
 @media(max-width:860px){.over{display:flex;flex-direction:column;gap:6px}.over h2{position:static;width:auto;text-align:left}}
 @media(max-width:760px){
@@ -268,9 +268,9 @@ figcaption a,.phones-cap a,.deep p a{text-decoration:underline;text-decoration-c
   .job,.bye{padding-left:var(--dent)}.year{left:auto;right:-1px;text-align:right} /* no room on the left: version and year stand at the end of the same line */
 }
 @media(max-width:620px){
-  .col{--tall:min((100vw - 2rem)/var(--pr),max(188px,100*var(--v) - 369px),430px)} /* the machine is as wide as the page, or as high as leaves the words under it sharp, above the strip behind the links */
+  .who{padding-top:clamp(18px,100*var(--v) - 535px,40px)}.col{--bio:26px;--words:calc(329px + clamp(18px,100*var(--v) - 535px,40px) + var(--bio));--tall:min((100vw - 2rem)/var(--pr),max(188px,100*var(--v) - var(--words)),430px)} /* the machine is as wide as the page, or as high as leaves the words under it sharp, above the strip behind the links. --words is all else that stands there, --bio what its text has over four lines: one line here, two on the narrowest phones, none on the widest. A very low phone gives up room above the name instead */
   .home .mist{height:96px}.home .mist i:nth-child(2){--m:66%;--n:90%}.home .mist i:nth-child(3){--m:52%;--n:76%}.home .mist i:nth-child(4){--m:32%;--n:56%}.home .mist i:nth-child(5){--m:12%;--n:34%}.home .mist::after{background:linear-gradient(to top,rgba(var(--foot),.92),rgba(var(--foot),.62) 52%,rgba(var(--foot),0))} /* a lower strip, for the same reason. It rises faster, so what runs behind the links is as faint as in the high one */
-  .track{margin-top:max(97px,min(100*var(--v) - 2vh - var(--tall) - 167px,(424px + 2vh + var(--tall) - 100*var(--v))*999))} /* the version history begins above the links if there is room, or else below the first screen: never half behind them */
+  .track{margin-top:max(97px,min(100*var(--v) - 2vh - var(--tall) + 202px - var(--words),(55px + var(--words) + 2vh + var(--tall) - 100*var(--v))*999))} /* the version history begins above the links if there is room, or else below the first screen: never half behind them */
   .mac{--tall:inherit;width:calc(var(--tall)*var(--pr));aspect-ratio:var(--pr)}.mac img{object-fit:cover}.tube{left:var(--px);top:var(--py);width:var(--pw);height:var(--ph)}
   .mac-key{left:17.5%;width:65%}.mac-key::after{left:-23%;width:146%}
   .col{padding-top:2vh;gap:40px}.broad{display:none}.narrow{display:inline}.sub{text-wrap:balance}
@@ -278,6 +278,7 @@ figcaption a,.phones-cap a,.deep p a{text-decoration:underline;text-decoration-c
   .case{padding-top:64px}.lead{padding-top:24px}
   .fig{--shape:var(--ar-small,var(--ar,1.8641));--w:min(100vw - 2rem,var(--fig-slim),80*var(--v)*var(--shape))}.box .fig{--tall:calc(100*var(--v) - 112px);margin-top:max(0px,150px - 100*var(--v) + var(--fw)/var(--shape))}.box .phone{--pw:min(max(66*var(--v)/1.995,min(82*var(--v)/1.995,250px)),76vw,(100*var(--v) - 106px)/1.995)}.box figcaption{font-size:14px}.box-close{top:14px;right:14px} /* a tall picture may take the whole height from under the X to the edge, with its caption, or enlarging would make it smaller on a short phone. It moves down just as far as it must to stay clear of the X */
 }
+@media(max-width:371px){.col{--bio:51px}}@media(min-width:460px) and (max-width:620px){.col{--bio:0px}}
 @media(max-width:374px){.row{padding-right:0}.row-text span{letter-spacing:-.15px}.role{letter-spacing:-.35px}.when{gap:6px;letter-spacing:.05em}} /* narrow Android phones: a touch tighter, so one line stays one line */
 @media(max-height:480px) and (min-width:621px) and (max-width:1255px){.who{position:absolute}} /* it scrolls away with the page: there is no free space beside the list, it lay on top of the words */
 @media(max-height:480px) and (min-width:621px){.who{top:20px;left:24px;align-self:auto;padding:0;gap:16px;pointer-events:none}.who-dots{display:block}.who-lines{text-align:left}.col{padding-top:14px}.mac{--tall:calc(100svh - 104px)}} /* a phone held sideways: the name stands beside the machine, so all of it shows above the links */
