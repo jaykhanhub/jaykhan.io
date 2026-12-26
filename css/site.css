@@ -55,6 +55,18 @@ ol,ul{list-style:none}
 .mac-key{position:absolute;z-index:-1;left:27.6%;top:.6%;width:44.8%;height:76%;border-radius:14px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.mac-key::after{content:"";position:absolute;left:-25%;top:100%;width:184%;height:28%} /* the computer is the button, keyboard and mouse belong to it. It lies behind the pictures, which let every click through, so the ring of the Tab key passes behind the keyboard and not across its keys */
 .tube{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);pointer-events:none;background:#0c0c0d}.mac:not(.on) :is(.tube,picture){visibility:hidden} /* a little larger than the hole. It waits for the first picture of the machine, or it would hang in the air. And a picture that never comes leaves no empty frame */
 .tube canvas{position:absolute;inset:0;width:100%;height:100%}
+.wallpaper-key{position:absolute;z-index:7;top:73px;right:clamp(20px,5vw - 13px,59px);display:grid;place-items:center;width:44px;height:44px;color:var(--hint);border-radius:8px;touch-action:manipulation;transition:color .2s,opacity .4s var(--out)}
+.wallpaper-key[aria-pressed=true]{color:var(--blue)}
+.wallpaper-key[aria-busy=true]{opacity:.6}
+.booting .wallpaper-key,.gated .wallpaper-key,.mac:not(.on)+.wallpaper-key{visibility:hidden;opacity:0}
+.entering .wallpaper-key{transition-delay:0s,.65s}
+@media(hover:hover){.wallpaper-key:hover{background:var(--hover);color:var(--name)}}
+@media(max-width:1255px){.wallpaper-key{top:29px;right:18px}}
+@media(max-width:620px){.wallpaper-key{top:clamp(7px,100*var(--v) - 546px,29px);right:6px}}
+@media(max-height:480px) and (min-width:621px){.wallpaper-key{top:19px;right:12px}}
+.tube canvas.wallpaper{opacity:0;transition:opacity .48s ease}
+.mac.wallpapers .wallpaper.showing{opacity:1}
+.mac.still canvas.wallpaper{display:block}
 .glass{position:absolute;inset:0} /* the shine on the glass, over the live picture. Both are loaded from the start, so nothing comes late when the look changes */
 .glass::before,.glass::after{content:"";position:absolute;inset:0;background:url(../img/mac-day-glass.webp) center/100% 100%}.glass::after{background-image:url(../img/mac-night-glass.webp)}
 .glass::after,:root[data-night] .glass::before{opacity:0}:root[data-night] .glass::after{opacity:1}
