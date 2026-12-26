@@ -8,12 +8,12 @@
 .t-court::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 3.2cqw,rgba(255,246,232,.7) 3.4cqw 3.8cqw,transparent 4cqw),repeating-linear-gradient(90deg,rgba(90,45,8,.16) 0 .12cqw,transparent .12cqw 5.6cqw),repeating-linear-gradient(90deg,rgba(255,224,178,.13) 0 5.6cqw,transparent 5.6cqw 11.2cqw)}
 .t-court .st div{border-color:rgba(255,246,232,.6)}
 .fig-screen>div{position:absolute;inset:0}
-.st{display:grid;grid-template-columns:1fr 1fr}
+.st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .st div{display:flex;flex-direction:column;justify-content:flex-end;gap:1cqw;padding:4.4cqw;border:0 solid color-mix(in srgb,currentColor 20%,transparent)}
 .st div:nth-child(odd){border-right-width:1px}.st div:nth-child(-n+2){border-bottom-width:1px}
 .st.rows{grid-template-columns:1fr;grid-auto-rows:1fr;padding:0 5.4cqw}.st.rows div{flex-direction:row;align-items:center;justify-content:space-between;padding:0;border-width:0 0 1px}.st.rows div:last-child{border:0}.st.rows span{font-size:max(2.7cqw,12.5px)}
 .st b{font-weight:500;font-size:10.4cqw;line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
-.st span{font-weight:500;font-size:max(2.3cqw,11px);line-height:1.3;opacity:.82}
+.st span{font-weight:500;font-size:max(2.3cqw,min(11px,3.65cqw));line-height:1.3;opacity:.82;white-space:nowrap}
 .br{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:1px;background:#e4e1dd}.br div{display:flex;align-items:center;justify-content:center;gap:2.2cqw;background:#fbfaf8}.br span{font-weight:500;font-size:4.2cqw;letter-spacing:-.03em}
 .fig-screen :is(.br,.cl) img{position:static;height:auto;background:none;object-fit:contain}
 .cl{display:grid;grid-template-columns:repeat(4,1fr);padding:4cqw 3cqw}.cl div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.7cqw}.fig-screen .cl img{width:10.4cqw;height:10.4cqw;border-radius:50%;object-fit:cover;box-shadow:0 .5cqw 1.8cqw rgba(60,50,130,.2)}.cl span{font-weight:500;font-size:max(2.2cqw,9px)}.cl.one{grid-template-columns:repeat(3,1fr);padding:0 7cqw}.cl.one span{font-size:max(2.4cqw,11px)}
