@@ -71,7 +71,7 @@ const mac = (() => {
   const box = $('.mac'), key = $('.mac-key'), label = $('.sr', key), tube = $('.tube'), can = $('canvas', tube), gate = $('.gate');
   const state = { ink: 1, mix: 1, night: 'night' in root.dataset ? 1 : 0, time: 34 }, moving = new Map(); // what the screen shows, and which of these numbers are on their way somewhere
   let live = null, raf = 0, last = 0, drawn = 0, seen = true, w = 0, h = 0, zoom = 1, waiting = false, came = -1e9, dark = state.night === 1, turn = null, free = null;
-  const smooth = (p) => p * p * (3 - 2 * p), on = () => live && seen && w && !document.hidden && current === 'home';
+  const smooth = (p) => p * p * (3 - 2 * p), on = () => live && seen && w && !document.hidden && current === 'home' && (moving.size || !box.classList.contains('wallpapers'));
   const show = () => { if (!live || !w) return; live.size(w, h, zoom); live.set(state); live.draw(); };
   function tick(now) {
     raf = 0; if (!on()) { last = 0; return; }
@@ -150,6 +150,34 @@ const mac = (() => {
   }
   addEventListener('resize', () => { if (waiting) place(); });
   key.addEventListener('click', () => { if (!waiting) flip(); });
+  // A separate switch, so clicking the computer always controls day/night.
+  // Nothing in the gallery loads, draws or stores a preference on entry.
+  const gallery = $('.wallpaper-key');
+  let player, loading, enabled = false;
+  function wallpapers(next) {
+    enabled = next;
+    gallery.setAttribute('aria-pressed', String(enabled));
+    gallery.title = enabled ? 'Show the bridge' : 'Turn on wallpaper mode';
+    if (!enabled) {
+      gallery.removeAttribute('aria-busy');
+      box.classList.remove('wallpapers');
+      player?.(false);
+      show(); watch();
+      return;
+    }
+    gallery.setAttribute('aria-busy','true');
+    if (player) return player(true);
+    if (loading) return;
+    loading = import('./wallpapers.js').then(({wallpaperPlayer}) => {
+      player = wallpaperPlayer(tube, () => {
+        if (!enabled) return;
+        gallery.removeAttribute('aria-busy');
+        box.classList.add('wallpapers');
+      }, () => wallpapers(false));
+      if (enabled) player(true);
+    }).catch(() => { loading = null; wallpapers(false); });
+  }
+  gallery?.addEventListener('click', () => { if (!waiting) wallpapers(!enabled); });
   // While the circle runs the browser shows pictures of the page, and a click lands on nothing. So it is passed on: to the machine, or to whatever is under it once the circle has jumped to its end.
   addEventListener('click', (e) => {
     if (performance.now() - came < 500) { e.stopPropagation(); return e.preventDefault(); } // the second half of a double click on the start screen: nobody meant to switch, or to open what stands there now
