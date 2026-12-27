@@ -83,7 +83,7 @@ ol,ul{list-style:none}
 @media(hover:hover){.gate-skip:hover{color:var(--name)}}
 @keyframes glint{to{background-position:0 0}}
 .gated,.gated .mac-key{cursor:pointer}.gated .mac{animation:none!important;will-change:transform}
-.who,.path,.foot,.mist::after{transition:opacity .5s var(--out) .35s}.gated :is(.who,.path,.mist,.foot){visibility:hidden}
+.who,.path,.foot,.mist::after{transition:opacity .5s var(--out) .35s}.gated :is(.who,.intro,.track,.mist,.foot){visibility:hidden}
 .gated :is(.who,.path,.foot),.gated .mist::after{opacity:0;transition:none} /* the strip at the bottom never fades as a whole: a box that is see-through switches off the blur inside it, so the words behind the links stood there sharp and then turned soft from one frame to the next. Now only its tint fades, the blur is there before the words come. tools/audit-gate.mjs films it */
 
 /* Day to night and back: the new look opens as a circle out of the Macintosh screen, over the old one. Both stay at full strength, so nothing fades or disappears. js/site.js moves the circle. */
