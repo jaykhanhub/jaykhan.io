@@ -165,13 +165,27 @@ ol,ul{list-style:none}
 .mist{height:160px;z-index:4;pointer-events:none}
 .mist i{position:absolute;inset:0;-webkit-backdrop-filter:blur(var(--b));backdrop-filter:blur(var(--b));-webkit-mask-image:linear-gradient(to top,#000 0,#000 var(--m),transparent var(--n));mask-image:linear-gradient(to top,#000 0,#000 var(--m),transparent var(--n))}
 .mist i:nth-child(1){--b:.6px;--m:92%;--n:100%}.mist i:nth-child(2){--b:1.5px;--m:55%;--n:80%}.mist i:nth-child(3){--b:3px;--m:35%;--n:60%}.mist i:nth-child(4){--b:6px;--m:20%;--n:42%}.mist i:nth-child(5){--b:12px;--m:8%;--n:25%}
-.mist::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(var(--foot),.9),rgba(var(--foot),.55) 45%,rgba(var(--foot),0))}
+.mist::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(var(--foot),1),rgba(var(--foot),.96) 30%,rgba(var(--foot),.78) 47%,rgba(var(--foot),0))}
 .edge{display:none;position:fixed;left:0;right:0;bottom:0;height:12px;z-index:21;background-color:rgb(var(--foot));pointer-events:none}@supports(-webkit-touch-callout:none){.edge{display:block}} /* iPhone only: the colour behind Safari's address bar, js/site.js says how. Over 10px high and in one plain colour, or Safari does not take it. It has the colour the strip ends in; on the start screen that of the page, with a picture open that of the darkened page */
 .gated .edge{background-color:var(--ground)}.locked:not(.booting) .edge{background-color:#413e3e}:root[data-night].locked:not(.booting) .edge{background-color:#0f0d0d}
-.foot{z-index:7;pointer-events:none;padding:44px 0 32px;display:flex;align-items:center;justify-content:center;gap:17px}
-.foot a{pointer-events:auto;display:inline-flex;padding:2px 10px;border-radius:999px;font:500 12px/1.8 var(--mono);letter-spacing:2.16px;text-transform:uppercase;color:var(--mute);transition:color .16s var(--out),background-color .16s var(--out)}
-@media(hover:hover){.foot a:hover{color:var(--link-hover);background:var(--chip)}}
-.foot a span{transition:transform .16s var(--out)}@media(hover:hover){.foot a:hover span{transform:scale(1.05)}}
+/* Keep the page visible between individual icons. The fade sits below the links. */
+.foot,.pill{--key-w:clamp(58px,17vw,68px);--key-h:48px;--key-gap:clamp(6px,2vw,16px);pointer-events:none;display:flex;align-items:center;justify-content:center;gap:var(--key-gap);color:var(--case-ink)}
+.foot{z-index:7;padding:0 0 max(21px,env(safe-area-inset-bottom))}
+.pill{position:fixed;inset:auto 0 max(25px,env(safe-area-inset-bottom));width:max-content;margin-inline:auto;z-index:5}
+.foot a,.pill a{position:relative;pointer-events:auto;display:grid;place-items:center;width:var(--key-w);height:var(--key-h);border-radius:999px;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.foot svg,.pill svg{position:relative;width:23px;height:23px;transition:transform .22s var(--out)}
+.pill .side svg{width:25px;height:25px}
+.foot a::before,.pill a::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(var(--foot),.54);border:1px solid rgba(40,35,33,.13);box-shadow:inset 0 1px 1px #ffffff8c,0 2px 6px #211a1505;opacity:0;transform:scale(.9);transition:opacity .2s var(--out),transform .26s var(--out)}
+:root[data-night] :is(.foot,.pill) a::before{background:rgb(255 255 255/.06);border-color:rgb(255 255 255/.15);box-shadow:inset 0 1px 1px rgb(255 255 255/.05)}
+.pill:not(:has(.side:is(:active,:focus-visible))) .home-btn::before,:is(.pill,.foot) a:is(:active,:focus-visible)::before{opacity:1;transform:none}
+@media(hover:hover){
+  .pill:has(.side:hover) .home-btn:not(:focus-visible)::before{opacity:0;transform:scale(.9)}
+  :is(.pill,.foot):not(:has(:focus-visible)) a:hover::before{opacity:1;transform:none}
+  :is(.pill,.foot) a:hover svg{transform:translateY(-1px)}
+}
+:is(.pill,.foot) a:active svg{transform:scale(.91)}
+@media(max-width:620px){.foot,.pill{--key-h:46px}.foot{padding-bottom:max(17px,env(safe-area-inset-bottom))}.pill{bottom:max(21px,env(safe-area-inset-bottom))}}
+@media(max-height:600px){.foot,.pill{--key-h:44px}.foot{padding-bottom:max(12px,env(safe-area-inset-bottom))}.pill{bottom:max(12px,env(safe-area-inset-bottom))}:is(.pill,.foot) a:focus-visible{outline-offset:-2px}}
 
 /* arrivals */
 @keyframes arrive{0%{opacity:0;filter:blur(8px);transform:translateY(-12px) scale(.985)}to{opacity:var(--to,1);filter:blur(0);transform:none}}
@@ -244,17 +258,6 @@ figcaption a,.phones-cap a,.deep p a{text-decoration:underline;text-decoration-c
 .tap,.load{display:none}@media(hover:none){.hov{display:none}.tap{display:inline}}
 .play.wait :is(.hov,.tap){display:none}.play.wait .load{display:inline}.play.on.wait::before,.play.on.wait .play-hint{opacity:1}
 .go{display:none;position:absolute;inset:0;z-index:3;width:100%;height:100%;border-radius:inherit}.box .go{display:block}.go:focus-visible{outline-offset:-5px}
-.pill{position:fixed;left:0;right:0;bottom:30px;width:max-content;max-width:calc(100% - 24px);margin-inline:auto;z-index:5;display:flex;align-items:center;gap:6px;height:60px;padding:5px;border-radius:999px;background:rgba(120,117,117,.86);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);box-shadow:0 4px 12px rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.1);color:#fff}
-.pill a{display:inline-flex;align-items:center;justify-content:center;height:50px;border:1px solid rgba(255,255,255,.22);border-radius:999px;transition:background-color .26s ease-in-out}
-@media(hover:hover){.pill a:hover{background:rgba(0,0,0,.22)}}
-.pill .side{flex-direction:column;gap:1px;min-width:100px;padding:0 23px}
-.pill .prev{align-items:flex-end}.pill .next{align-items:flex-start}
-.pill .home-btn{width:50px;flex:none;border-radius:50%}.pill .home-btn svg{width:22px;height:22px}
-.pill small{display:inline-flex;align-items:center;gap:4px;font-weight:500;font-size:9px;line-height:1;letter-spacing:1.6px;text-transform:uppercase;color:#d7cccc}
-.pill small svg{width:9px;height:9px}
-.pill span{display:grid;font-weight:500;font-size:14px;line-height:1.25;letter-spacing:-.2px;white-space:nowrap}
-.pill span>*{grid-area:1/1}.pill .prev span{text-align:right}
-.pill span i{height:0;overflow:hidden;visibility:hidden;font-style:normal}
 .box{position:fixed;inset:0;z-index:20;display:grid;place-items:center}
 .box-dim{position:absolute;inset:0;width:100%;background:rgba(12,10,10,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:zoom-out;animation:fade .2s var(--out) both}
 @keyframes fade{0%{opacity:0}}
@@ -284,12 +287,12 @@ figcaption a,.phones-cap a,.deep p a{text-decoration:underline;text-decoration-c
 }
 @media(max-width:620px){
   .who{padding-top:clamp(18px,100*var(--v) - 535px,40px)}.col{--bio:26px;--words:calc(329px + clamp(18px,100*var(--v) - 535px,40px) + var(--bio));--tall:min((100vw - 2rem)/var(--pr),max(188px,100*var(--v) - var(--words)),430px)} /* the machine is as wide as the page, or as high as leaves the words under it sharp, above the strip behind the links. --words is all else that stands there, --bio what its text has over four lines: one line here, two on the narrowest phones, none on the widest. A very low phone gives up room above the name instead */
-  .home .mist{height:96px}.home .mist i:nth-child(2){--m:66%;--n:90%}.home .mist i:nth-child(3){--m:52%;--n:76%}.home .mist i:nth-child(4){--m:32%;--n:56%}.home .mist i:nth-child(5){--m:12%;--n:34%}.home .mist::after{background:linear-gradient(to top,rgba(var(--foot),.92),rgba(var(--foot),.62) 52%,rgba(var(--foot),0))} /* a lower strip, for the same reason. It rises faster, so what runs behind the links is as faint as in the high one */
+  .home .mist{height:96px}.home .mist i:nth-child(2){--m:66%;--n:90%}.home .mist i:nth-child(3){--m:52%;--n:76%}.home .mist i:nth-child(4){--m:32%;--n:56%}.home .mist i:nth-child(5){--m:12%;--n:34%}.home .mist::after{background:linear-gradient(to top,rgba(var(--foot),1),rgba(var(--foot),.96) 28%,rgba(var(--foot),.76) 52%,rgba(var(--foot),0))} /* a lower strip, for the same reason. It rises faster, so what runs behind the links is as faint as in the high one */
   .track{margin-top:max(97px,min(100*var(--v) - 2vh - var(--tall) + 202px - var(--words),(55px + var(--words) + 2vh + var(--tall) - 100*var(--v))*999))} /* the version history begins above the links if there is room, or else below the first screen: never half behind them */
   .mac{--tall:inherit;width:calc(var(--tall)*var(--pr));aspect-ratio:var(--pr)}.mac img{object-fit:cover}.tube{left:var(--px);top:var(--py);width:var(--pw);height:var(--ph)}
   .mac-key{left:17.5%;width:65%}.mac-key::after{left:-23%;width:146%}
   .col{padding-top:2vh;gap:40px}.broad{display:none}.narrow{display:inline}.sub{text-wrap:balance}
-  .row{padding-inline:8px}.foot{gap:4px}.foot a{font-size:10px;letter-spacing:1.1px;padding:2px 6px}
+  .row{padding-inline:8px}
   .case{padding-top:64px}.lead{padding-top:24px}
   .fig{--shape:var(--ar-small,var(--ar,1.8641));--w:min(100vw - 2rem,var(--fig-slim),80*var(--v)*var(--shape))}.box .fig{--tall:calc(100*var(--v) - 112px);margin-top:max(0px,150px - 100*var(--v) + var(--fw)/var(--shape))}.box .phone{--pw:min(max(66*var(--v)/1.995,min(82*var(--v)/1.995,250px)),76vw,(100*var(--v) - 106px)/1.995)}.box figcaption{font-size:14px}.box-close{top:14px;right:14px} /* a tall picture may take the whole height from under the X to the edge, with its caption, or enlarging would make it smaller on a short phone. It moves down just as far as it must to stay clear of the X */
 }
