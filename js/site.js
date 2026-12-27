@@ -168,7 +168,9 @@ const mac = (() => {
     gallery.setAttribute('aria-busy','true');
     if (player) return player(true);
     if (loading) return;
-    loading = import('./wallpapers.js').then(({wallpaperPlayer}) => {
+    // The entry script and lazy renderer use the same build version.
+    const version = new URL(import.meta.url).searchParams.get('v');
+    loading = import('./wallpapers.js' + (version ? '?v=' + encodeURIComponent(version) : '')).then(({wallpaperPlayer}) => {
       player = wallpaperPlayer(tube, () => {
         if (!enabled) return;
         gallery.removeAttribute('aria-busy');
