@@ -1,3 +1,4 @@
+import { HELLO, DOT, PEN } from './hello.js';
 import { screen } from './screen.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -25,7 +26,7 @@ function show(name) {
   // Replay the arrival, the way a fresh page does.
   $$('.bit', v).forEach((b) => b.classList.remove('seen', 'done'));
   $$('.in,.job', v).forEach((b) => { b.style.animationName = 'none'; b.offsetWidth; b.style.animationName = ''; });
-  if (name === 'home') { timeline.measure(true); if (!booting) countUp(); }
+  if (name === 'home') { mac.home(); timeline.measure(true); if (!booting) countUp(); }
   mac.watch();
   look();
   if (!booting) v.focus({ preventScroll: true }); // a keyboard or screen reader starts at the top of the new page
@@ -127,15 +128,47 @@ const mac = (() => {
   /* ----- the start screen: the same machine, moved to the middle and enlarged ----- */
   function place() {
     box.style.transform = ''; const r = box.getBoundingClientRect(), W = innerWidth, H = innerHeight; zoom = Math.min((H * 0.72) / r.height, (W * (W > 620 ? 0.94 : 1)) / r.width);
+    if (enabled && revealed) player?.(true, zoom);
     box.style.transform = `translate(${(W / 2 - r.left - r.width / 2).toFixed(1)}px,${(H * 0.47 - r.top - r.height / 2).toFixed(1)}px) scale(${zoom.toFixed(4)})`;
   }
-  function wait() { waiting = true; state.ink = state.mix = 0; root.classList.add('gated'); gate.hidden = false; place(); show(); go('ink', 1, 1900, { wait: 420, even: true }); free = scrolls(); }
+  // The original pen strokes sit between the moving picture and the glass.
+  // Keeping them independent means handwriting works on the still fallback too.
+  function writeHello() {
+    const svg = (name, attrs) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      return el;
+    };
+    const greeting = svg('svg', {class:'greeting', viewBox:'25 0 512 342', fill:'none'});
+    const strokes = HELLO.map(d => svg('path', {d, stroke:'white', 'stroke-width':PEN, 'stroke-linecap':'round', 'stroke-linejoin':'round'}));
+    const dot = svg('circle', {cx:DOT[0], cy:DOT[1], r:DOT[2], fill:'white'});
+    greeting.append(...strokes,dot);
+    tube.insertBefore(greeting, $('.glass', tube));
+    if (still()) return;
+    const lengths = strokes.map(path => path.getTotalLength());
+    const pace = 1850 / lengths.reduce((sum,l) => sum+l,0);
+    let delay = 420;
+    strokes.forEach((path,i) => {
+      const l = lengths[i], duration = l*pace;
+      path.style.strokeDasharray = l+' '+(l+PEN*2);
+      path.animate([{strokeDashoffset:l+PEN+'px'}, {strokeDashoffset:'0px'}], {delay,duration,fill:'backwards'});
+      delay += duration;
+    });
+    dot.animate([{opacity:0},{opacity:1}], {delay,duration:60,fill:'backwards'});
+  }
+  function wait() {
+    waiting = true; root.classList.add('gated'); gate.hidden = false;
+    place(); writeHello(); free = scrolls();
+  }
   function enter() {
     if (!waiting) return; waiting = false; came = performance.now(); try { sessionStorage.setItem('jk-in', '1'); } catch { /* private window: it shows again next time */ }
     const from = box.style.transform; box.style.transform = ''; box.style.animationName = 'none'; gate.hidden = true; root.classList.remove('gated'); root.classList.add('entering'); setTimeout(() => root.classList.remove('entering'), 2000);
-    const home = () => { zoom = 1; show(); };
+    const greeting = $('.greeting', tube);
+    if (still()) greeting.remove();
+    else greeting.animate([{opacity:1},{opacity:0}],{duration:340,easing:'ease-out'}).finished.then(() => greeting.remove());
+    const home = () => { zoom = 1; if (enabled) player?.(true, zoom); show(); };
     if (still()) home(); else box.animate([{ transform: from }, { transform: 'none' }], { id: 'glide', duration: 950, easing: 'cubic-bezier(.32,0,.12,1)' }).finished.then(home, home);
-    if (state.ink < 1) { moving.delete('ink'); go('ink', 1, 260); } go('mix', 1, 1250); begin(); setTimeout(free, current !== 'home' ? 0 : still() ? 300 : 950);
+    begin(); setTimeout(free, current !== 'home' ? 0 : still() ? 300 : 950);
   }
   document.addEventListener('click', (e) => { if (waiting && !e.button) enter(); }); // the whole start screen reacts, so nobody has to aim
   addEventListener('keydown', (e) => { if (waiting && /^(Enter| |Escape|ArrowDown|PageDown)$/.test(e.key)) { e.preventDefault(); enter(); } });
@@ -151,9 +184,9 @@ const mac = (() => {
   addEventListener('resize', () => { if (waiting) place(); });
   key.addEventListener('click', () => { if (!waiting) flip(); });
   // A separate switch, so clicking the computer always controls day/night.
-  // Nothing in the gallery loads, draws or stores a preference on entry.
+  // Start on Venom once per page, preserving the visitor's choice on project trips.
   const gallery = $('.wallpaper-key');
-  let player, loading, enabled = false;
+  let player, loading, enabled, revealed = false;
   function wallpapers(next) {
     enabled = next;
     gallery.setAttribute('aria-pressed', String(enabled));
@@ -166,7 +199,7 @@ const mac = (() => {
       return;
     }
     gallery.setAttribute('aria-busy','true');
-    if (player) return player(true);
+    if (player) return player(true, zoom);
     if (loading) return;
     // The entry script and lazy renderer use the same build version.
     const version = new URL(import.meta.url).searchParams.get('v');
@@ -176,7 +209,7 @@ const mac = (() => {
         gallery.removeAttribute('aria-busy');
         box.classList.add('wallpapers');
       }, () => wallpapers(false));
-      if (enabled) player(true);
+      if (enabled && revealed) player(true, zoom);
     }).catch(() => { loading = null; wallpapers(false); });
   }
   gallery?.addEventListener('click', () => { if (!waiting) wallpapers(!enabled); });
@@ -194,11 +227,15 @@ const mac = (() => {
   const get = (src) => { const i = new Image(); i.src = src; return i.decode().then(() => i, () => null); };
   return {
     watch, wait, enter,
+    home() { if (enabled === undefined && gallery) wallpapers(true); },
+    reveal() { revealed = true; if (enabled) player?.(true, zoom); },
     /** Loads what the first view needs and switches the screen on. Says whether the machine can be shown. */
     async start() {
       const [paint, bay] = await Promise.all([...box.dataset.screens.split(' ').map(get), pictures(dark)]);
       try { live = paint && bay ? screen(can, paint, bay, box.dataset.lit.split(' ').map(Number)) : null; } catch { live = null; } box.classList.toggle('still', !live); show(); watch();
-      return !!live && $(dark ? '.night img' : '.day img', box).naturalWidth > 0; // without the graphics card there is no "hello.", so no start screen either
+      // Fetch alongside the machine. A slow renderer never blocks entry indefinitely.
+      if (loading) await Promise.race([loading, after(1200)]);
+      return $(dark ? '.night img' : '.day img', box).naturalWidth > 0;
     },
     /** The other picture, so that the first switch does not have to wait for it. */
     rest: () => pictures(!dark),
@@ -383,6 +420,6 @@ function begin() {
 const first = current === 'home' && !been(), fonts = Promise.race([Promise.all([document.fonts.load('400 16px Geist'), document.fonts.load('500 16px Geist'), document.fonts.load('500 12px "DM Mono"')]), after(1500)]); // a font that hangs does not hold up the page: the words stand there in the system's own font until it comes
 Promise.race([Promise.all([current === 'home' ? mac.start() : false, fonts]).then(([ok]) => ok), after(6000, false)]).then(async (ok) => { // slow connection: after six seconds the page opens as it is, without the start screen
   await after(Math.max(0, 620 - (performance.now() - t0)));
-  $('.splash').classList.add('off'); if (first && ok && current === 'home') mac.wait(); else begin();
+  $('.splash').classList.add('off'); if (first && ok && current === 'home') mac.wait(); else begin(); mac.reveal();
   after(280).then(() => $('.splash').remove()); if (current !== 'home') await mac.start(); mac.rest().then(ahead);
 });
