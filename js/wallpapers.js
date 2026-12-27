@@ -1,21 +1,27 @@
 // Rebuilt from the landscape studies in art/wallpapers. Each scene
 // describes its own moving surfaces, light sources and depth. No image frames
 // or displacement textures are streamed to the graphics card.
-const stills = [
-  '../img/wallpapers/blue-crossing.webp', '../img/wallpapers/venom.webp',
-  '../img/wallpapers/neon-layers.webp', '../img/wallpapers/blue-dream.webp',
-  '../img/wallpapers/fever-silk.webp', '../img/wallpapers/molten-edge.webp',
-  '../img/wallpapers/riptide.webp', '../img/wallpapers/rose-flare.webp',
-  '../img/wallpapers/hot-silk.webp', '../img/wallpapers/polar-glass.webp',
-  '../img/wallpapers/first-light.webp', '../img/wallpapers/ultra-silk.webp',
-  '../img/wallpapers/riot.webp', '../img/wallpapers/soft-space.webp',
-  '../img/wallpapers/north-glow.webp', '../img/wallpapers/flashover.webp',
-  '../img/wallpapers/pearl.webp', '../img/wallpapers/cold-front.webp',
-  '../img/wallpapers/hot-oil.webp', '../img/wallpapers/under-glow.webp'
+// IDs stay with the artwork. They also set its grain and transition direction.
+const scenes = [
+  { id: 1, still: '../img/wallpapers/venom.webp' },
+  { id: 2, still: '../img/wallpapers/neon-layers.webp' },
+  { id: 3, still: '../img/wallpapers/blue-dream.webp' },
+  { id: 5, still: '../img/wallpapers/molten-edge.webp' },
+  { id: 6, still: '../img/wallpapers/riptide.webp' },
+  { id: 8, still: '../img/wallpapers/hot-silk.webp' },
+  { id: 9, still: '../img/wallpapers/polar-glass.webp' },
+  { id: 10, still: '../img/wallpapers/first-light.webp' },
+  { id: 11, still: '../img/wallpapers/ultra-silk.webp' },
+  { id: 12, still: '../img/wallpapers/riot.webp' },
+  { id: 14, still: '../img/wallpapers/north-glow.webp' },
+  { id: 15, still: '../img/wallpapers/flashover.webp' },
+  { id: 17, still: '../img/wallpapers/cold-front.webp' },
+  { id: 18, still: '../img/wallpapers/hot-oil.webp' },
+  { id: 0, still: '../img/wallpapers/blue-crossing.webp' }
 ];
 const sceneSeconds = 5;
 const sceneMs = sceneSeconds * 1000;
-const loopMs = sceneMs * stills.length;
+const loopMs = sceneMs * scenes.length;
 
 const vertex = `#version 300 es
 void main(){
@@ -144,28 +150,6 @@ vec3 dream(vec2 p,float t){
   return rim(c,#fff4fa,.42*bell(b,.035)*bell(x-.48-.39*sin(1.26*t),.25));
 }
 
-// Fever Silk. Surface tangents of a traveling cloth wave give a soft
-// directional specular response. The light and the cloth move separately.
-vec3 fever(vec2 p,float t){
-  float x=p.x,y=p.y;
-  float q=x-.53*y+.089*sin(3.2*y+.96*t+2.5*x)+.057*sin(.94*t-3.*x);
-  float z=4.4*q-1.12*t;
-  vec3 n=normalize(vec3(.78*sin(z)+.38*cos(10.4*q+t),.36*cos(4.7*y-.81*t),1.));
-  vec3 h=normalize(vec3(.57*sin(.76*t+.5),-.24,1.));
-  float spec=pow(max(0.,dot(n,h)),6.);
-  vec3 base=mix(mix(#89143f,#ffb7be,x),mix(#521815,#e9935e,x),smoothstep(.03,1.1,y));
-  vec3 c=mix(base,#9a164e,bell(q-.20,.17)*.77);
-  c=mix(c,#e9588b,bell(q+.06,.155)*.68);
-  c=mix(c,#f6a8b8,bell(q-.65,.15)*.61);
-  c=mix(c,#6f1b2a,bell(q+.32,.25)*.52);
-  c=mix(c,#f6905a,smoothstep(.53,1.,y)*smoothstep(.31,.91,x)*.94);
-  c=mix(c,#63122a,bell(q-.34,.058)*.52*(1.-y));
-  c=rim(c,#ffb9ae,bell(q-.427,.047)*.54*(1.-y));
-  c=mix(c,#741433,bell(q-.56,.065)*.43*(1.-y));
-  c=rim(c,#ffb9b0,bell(q-.619,.041)*.51*(1.-y));
-  return rim(c,#ffb6b9,(.30*spec+.13*bell(q-.53,.04))*(1.-.64*y));
-}
-
 // Molten Edge. Two lobes with independent radii and incandescent
 // boundaries. The ink breaks into flecks in proportion to local heat.
 vec3 molten(vec2 p,float t,float grain){
@@ -208,26 +192,6 @@ vec3 riptide(vec2 p,float t){
   c=mix(c,#51b6e5,filament*.35+.14*bell(f,.127)*(1.-strand));
   c=rim(c,#b8faff,bell(f,.132)*.54*bell(x-.5-.5*sin(t*1.16),.19));
   return rim(c,#69cbff,.32*bell(v-.24,.064)*strand);
-}
-
-// Rose Flare. A continuous curtain of luminous fibers, leaning together
-// above a blue crescent. No discontinuity at the middle of the plume.
-vec3 rose(vec2 p,float t){
-  float x=p.x,y=p.y;
-  float h=.721+.365*sq(x-.6)+.026*sin(4.8*x+.88*t-2.3);
-  float d=h-y;
-  float root=x-d*(.39+.24*sin(3.*x-.91*t))-.23*d*d;
-  float fiber=.52*noise(vec2(41.*root-.73*t,d*2.))+.32*noise(vec2(132.*root-t,d*4.))+.16*noise(vec2(365.*root,d));
-  float reach=.23+.19*bell(root-.54-.22*sin(t*.98),.33)+.055*sin(9.*root+.94*t);
-  float height=reach*(.81+.42*fiber);
-  float u=max(d,0.)/height;
-  vec3 paper=#f9f1f2;
-  vec3 c=mix(paper,#ff77ad,bell(u,.81)*(.73+.32*fiber));
-  c=mix(c,#8841ef,bell(u,.39)*(.58+.50*fiber));
-  c=mix(c,#2d24a9,bell(u,.162)*(.69+.31*cos(5.*root-1.18*t)));
-  vec3 below=mix(paper,#ff91c0,bell(d,.037));
-  below=mix(below,#7044cb,bell(d,.018));
-  return mix(below,c,smoothstep(-.014,.019,d));
 }
 
 // Hot Silk. Three light ribbons travel over a dark velvet base.
@@ -351,22 +315,6 @@ vec3 riot(vec2 p,float t){
   return mix(c,#13082f,smoothstep(.014,.164,foot));
 }
 
-// Soft Space. Two quietly turning translucent planes overlap. Their
-// intersection is lit by a diffuse, moving source beyond the frame.
-vec3 softSpace(vec2 p,float t){
-  float x=p.x,y=p.y;
-  float height=.621+.115*sin(.86*t+2.5*x-.83);
-  vec2 v=(p-vec2(.72+.17*sin(t),.246+.132*sin(.84*t)))/vec2(.43,.488);
-  float d=length(v)-1.;
-  float l=y-.267+.543*x-.283*x*x+.105*sin(2.7*x-.98*t);
-  vec3 c=mix(#b4c8ff,#fbf9fd,smoothstep(-.2,.62,y+.16*cos(4.25*x+t)));
-  c=mix(c,#ffc1af,smoothstep(height-.18,height+.48,y));
-  vec3 veil=mix(#bcc2ff,#d6efff,smoothstep(.15,.76,y+.07*sin(.88*t)));
-  c=mix(c,veil,(1.-smoothstep(-.42,.15,d))*(.64+.18*cos(2.*x+t*.84)));
-  c=rim(c,#fffaff,.26*bell(d,.113)*bell(x-.277-.14*sin(t),.26));
-  return rim(c,#fffaff,(.35*bell(l,.005)+.19*bell(l,.071))*bell(x-.17-.19*sin(t),.22));
-}
-
 // North Glow. Two banks of charged particles pass in opposing directions,
 // a finer blue-green thread skimming along the cooler lower front.
 vec3 northGlow(vec2 p,float t){
@@ -407,23 +355,6 @@ vec3 flashover(vec2 p,float t){
   c=mix(c,#fff9d9,.92*bell(d,.014));
   c=mix(c,#8efbd0,bell(d,.009+.002*flare));
   return rim(c,#ffedc2,flare*.26*bell(d+.062,.093));
-}
-
-// Pearl. Light scattering through a milky shell, with a grazing
-// iridescent sheen and warm light returning from the back surface.
-vec3 pearl(vec2 p,float t){
-  float x=p.x,y=p.y;
-  float v=y-.214-.327*x-.026*sin(4.65*x+t*.89-1.18)-.084*sin(.96*t-1.1*x+.52);
-  float b=y-.862-.293*x+.031*sin(.97*t+3.4*x-.77)+.078*sin(t*.74);
-  float sheen=.51+.47*cos(4.86*x-1.2*t-1.);
-  vec3 c=mix(#af99da,#c5b1e8,.52+.41*sin(2.8*x+t*.91));
-  c=mix(c,#dfafd1,smoothstep(.018,.217,v));
-  c=mix(c,#f1e5f5,bell(v,.102)*(.41+.56*sheen));
-  c=mix(c,#eac8ec,bell(v-.114,.076)*(.49+.35*(1.-sheen)));
-  c=mix(c,#f7f2f0,smoothstep(-.308,-.045,b));
-  c=mix(c,#eba99f,.63*bell(b-.02,.044));
-  c=mix(c,#985f86,smoothstep(-.009,.091,b));
-  return rim(c,#f9e3ed,.36*bell(b+.091,.16)*bell(x-.53-.36*sin(t),.31));
 }
 
 // Cold Front. The crest leads two layers of fluid. Advect the narrow
@@ -469,48 +400,26 @@ vec3 hotOil(vec2 p,float t){
   return mix(c,#0733ea,smoothstep(.16,.615,k));
 }
 
-// Under Glow. Light spreads from the vanishing point through two layers
-// of haze. The reflected glow has a slower, shorter falloff.
-vec3 underGlow(vec2 p,float t){
-  float x=p.x,y=p.y;
-  float h=.722+.063*sin(.86*t)+.007*sin(3.2*x+.89*t);
-  float d=y-h;
-  float spot=x-.452-.267*sin(t*.95);
-  float power=.195+.805*bell(spot,.42+.077*sin(1.41*t));
-  float halo=exp(min(0.,d)*6.42)*power;
-  vec3 sky=mix(#09091a,#2d286a,bell(d+.094,.338)*(.5+.39*power));
-  sky=mix(sky,#c582bd,min(1.,1.06*halo));
-  sky=mix(sky,#ffc6ea,bell(d,.062)*power);
-  vec3 base=mix(#130e21,#753d59,exp(-max(d,0.)*6.65)*power);
-  base=mix(base,#f1a798,exp(-max(d,0.)*21.)*power);
-  vec3 c=mix(sky,base,smoothstep(-.011,.006,d));
-  return rim(c,#ffd0ba,bell(d,.024)*(.19+.34*power));
-}
-
 vec3 scene(int id,vec2 p,float t,float g){
+  // Dispatch the second set first to preserve the original GPU rounding in blends.
+  if(id==10)return firstLight(p,t);
+  if(id==11)return ultraSilk(p,t);
+  if(id==12)return riot(p,t);
+  if(id==14)return northGlow(p,t);
+  if(id==15)return flashover(p,t);
+  if(id==17)return coldFront(p,t);
   if(id==0)return crossing(p,t);
   if(id==1)return venom(p,t);
   if(id==2)return neon(p,t);
   if(id==3)return dream(p,t);
-  if(id==4)return fever(p,t);
   if(id==5)return molten(p,t,g);
   if(id==6)return riptide(p,t);
-  if(id==7)return rose(p,t);
   if(id==8)return hot(p,t);
   if(id==9)return polar(p,t);
-  if(id==10)return firstLight(p,t);
-  if(id==11)return ultraSilk(p,t);
-  if(id==12)return riot(p,t);
-  if(id==13)return softSpace(p,t);
-  if(id==14)return northGlow(p,t);
-  if(id==15)return flashover(p,t);
-  if(id==16)return pearl(p,t);
-  if(id==17)return coldFront(p,t);
-  if(id==18)return hotOil(p,t);
-  return underGlow(p,t);
+  return hotOil(p,t);
 }
 float grainAmount(int id){
-  if(id==5||id==14||id==19)return .118;
+  if(id==5||id==14)return .118;
   if(id==10||id==12||id==15||id==18)return .065;
   return .036;
 }
@@ -535,8 +444,8 @@ void main(){
   outputColor=vec4(c+g*strength*min(1.,.33+2.*max(c.r,max(c.g,c.b))),1.);
 }`.replace(/#[a-f0-9]{6}/gi,hex=>'vec3('+hex.slice(1).match(/../g).map(v=>(parseInt(v,16)/255).toFixed(5)).join(',')+')');
 
-// The review player can isolate one collection. The site plays all of them.
-export function createWallpaperRenderer(canvas, first = 0, count = stills.length-first) {
+export function createWallpaperRenderer(canvas) {
+  const count = scenes.length;
   const period = count * sceneSeconds;
   const gl = canvas.getContext('webgl2', {alpha:false, depth:false, antialias:false, powerPreference:'low-power'});
   if (!gl) throw new Error('WebGL 2 unavailable');
@@ -565,8 +474,8 @@ export function createWallpaperRenderer(canvas, first = 0, count = stills.length
     const phase = Math.fround(seconds % period) % period;
     const index = Math.floor(phase / sceneSeconds);
     if (index !== lastScene) {
-      gl.uniform1i(current, first + index);
-      gl.uniform1i(next, first + (index+1) % count);
+      gl.uniform1i(current, scenes[index].id);
+      gl.uniform1i(next, scenes[(index+1) % count].id);
       lastScene = index;
     }
     gl.uniform1f(clock,phase);
@@ -579,7 +488,7 @@ export function createWallpaperRenderer(canvas, first = 0, count = stills.length
 export function wallpaperPlayer(tube, ready, fail) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let canvas, render, active = false, inView = false, position = 0, last = null, frame = 0, timer = 0;
-  let useStills = false, lostCanvas = null, pending = null, cached = null, currentImage = null;
+  let zoom = 1, useStills = false, lostCanvas = null, pending = null, cached = null, currentImage = null;
   const running = () => active && inView && !document.hidden;
   const index = () => Math.floor(position/sceneMs);
   const stop = () => {
@@ -590,7 +499,7 @@ export function wallpaperPlayer(tube, ready, fail) {
   };
   function resize() {
     if (!canvas || !tube.clientWidth) return;
-    const scale = Math.min(3, devicePixelRatio || 1);
+    const scale = Math.min(3, devicePixelRatio || 1) * zoom;
     const width = Math.round(tube.clientWidth * scale), height = Math.round(tube.clientHeight * scale);
     if (width === canvas.width && height === canvas.height) return;
     canvas.width = width;
@@ -631,14 +540,14 @@ export function wallpaperPlayer(tube, ready, fail) {
     }
     canvas?.remove();
     canvas = next;
-    tube.insertBefore(canvas,tube.querySelector('.glass'));
+    tube.insertBefore(canvas,tube.querySelector('.greeting, .glass'));
     currentImage = pending = cached = null;
     resize();
     watch();
   }
   const load = i => {
     const picture = new Image();
-    picture.src = new URL(stills[i], import.meta.url).href;
+    picture.src = new URL(scenes[i].still, import.meta.url).href;
     return { i, decoded:picture.decode().then(() => picture, () => null) };
   };
   function paint(i) {
@@ -673,7 +582,7 @@ export function wallpaperPlayer(tube, ready, fail) {
           canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
           paint(i);
         }
-        cached = load((i+1)%stills.length);
+        cached = load((i+1)%scenes.length);
         last = performance.now();
         timer = setTimeout(() => { timer = 0; watch(); },sceneMs-position%sceneMs);
       });
@@ -690,7 +599,8 @@ export function wallpaperPlayer(tube, ready, fail) {
   new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; watch(); }).observe(tube);
   document.addEventListener('visibilitychange',watch);
   motion.addEventListener('change',() => setup());
-  return enabled => {
+  return (enabled, scale = 1) => {
+    zoom = scale;
     active = enabled;
     if (!enabled) {
       stop();
