@@ -106,4 +106,108 @@
 <div class="bit slim" style="--wait:180ms"><figure class="fig"><span class="fig-card"><span class="fig-screen t-court"><div class="st"><div><b>23</b><span>points a game</span></div><div><b>8</b><span>rebounds a game</span></div><div><b>5th</b><span>in Peel</span></div><div><b>16th</b><span>in Ontario</span></div></div><button class="open" type="button" aria-label="Open larger"></button></span></span><figcaption>Rankings: GTA-Basketball, Top Prospects Canada</figcaption></figure></div>
 <div class="bit slim" style="--wait:240ms"><figure class="fig" style="--ar:0.8333;--ar-small:0.5669"><span class="fig-card"><a class="fig-screen " href="https://www.mississauga.com/life/khan-considering-many-scholarship-offers-for-next-year/article_0fd88654-95a3-5cbb-bf51-2dcc81a573b7.html" target="_blank" rel="noopener noreferrer"><picture><source media="(max-width:620px)" srcset="/img/pages/march-phone.webp"><img src="/img/pages/march.webp" alt="Mississauga News, March 5, 2014: Khan considering many scholarship offers for next year" loading="lazy" decoding="async" draggable="false"></picture></a></span><figcaption><a href="https://www.mississauga.com/life/khan-considering-many-scholarship-offers-for-next-year/article_0fd88654-95a3-5cbb-bf51-2dcc81a573b7.html" target="_blank" rel="noopener noreferrer">Mississauga News</a>, photo by Iain Colpitts</figcaption></figure></div>
 <div class="bit slim" style="--wait:240ms"><figure class="fig" style="--ar:0.9091;--ar-small:0.6012"><span class="fig-card"><a class="fig-screen " href="https://www.mississauga.com/life/khan-signs-on-with-honest-waterloo/article_56be1bde-4fc3-56aa-b885-73fff22817f5.html" target="_blank" rel="noopener noreferrer"><picture><source media="(max-width:620px)" srcset="/img/pages/may-phone.webp"><img src="/img/pages/may.webp" alt="Mississauga News, May 21, 2014: Khan signs on with honest Waterloo" loading="lazy" decoding="async" draggable="false"></picture></a></span><figcaption><a href="https://www.mississauga.com/life/khan-signs-on-with-honest-waterloo/article_56be1bde-4fc3-56aa-b885-73fff22817f5.html" target="_blank" rel="noopener noreferrer">Mississauga News</a>, the newspaper’s file photo</figcaption></figure></div></article><div class="mist" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><nav class="pill" aria-label="Projects"><a class="side prev" href="/notifi/" data-go="notifi" title="Previous project: Notifi" aria-label="Previous project: Notifi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.6 4.8-7.2 7.2 7.2 7.2"/></svg></a><a class="home-btn" href="/" data-go="home" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M10.31 2.83a2.65 2.65 0 0 1 3.38 0l7 5.82A3.65 3.65 0 0 1 22 11.46V18a3.5 3.5 0 0 1-3.5 3.5h-3.4a1 1 0 0 1-1-1v-4.18a2.1 2.1 0 0 0-4.2 0v4.18a1 1 0 0 1-1 1H5.5A3.5 3.5 0 0 1 2 18v-6.54a3.65 3.65 0 0 1 1.31-2.81z"/></svg></a><a class="side next" href="/legalos/" data-go="legalos" title="Next project: LegalOS" aria-label="Next project: LegalOS"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8.4 4.8 7.2 7.2-7.2 7.2"/></svg></a></nav></main>
+<script data-measurement="G-8JVFZNSVSP">// Inline only on the public site's five entry pages. No shared tag or data layer.
+(() => {
+  const id = document.currentScript?.dataset.measurement;
+  if (location.origin !== 'https://jaykhan.io' || document.documentElement.dataset.routes === 'hash' ||
+      !/^G-[A-Z0-9]{10}$/.test(id) || window.jkMetrics || navigator.webdriver ||
+      navigator.globalPrivacyControl || [navigator.doNotTrack, window.doNotTrack].some(v => v === '1' || v === 'yes')) return;
+
+  const views = [...document.querySelectorAll('main.view[data-view]')];
+  const gate = document.querySelector('.gate');
+  const active = () => views.find(view => !view.hidden);
+  const first = active();
+  if (!first || !gate) return;
+
+  function referrer() {
+    if (!document.referrer) return '';
+    try {
+      const url = new URL(document.referrer);
+      const sources = ['t.co', 'x.com', 'twitter.com', 'linkedin.com', 'lnkd.in', 'github.com',
+        'google.com', 'google.ca', 'bing.com', 'duckduckgo.com', 'news.ycombinator.com',
+        'instagram.com', 'facebook.com', 'reddit.com', 'chatgpt.com', 'perplexity.ai', 'grok.com'];
+      const host = url.hostname.replace(/^www\./, '');
+      if (url.protocol === 'https:' && !url.port && sources.includes(host)) return 'https://' + host + '/';
+    } catch { /* Ignore invalid or non-web referrers. */ }
+    return '';
+  }
+  // Never use the raw address, query string, fragment, link target or mail address.
+  const page = (view, from) => ({
+    page_location: location.origin + (view.dataset.view === 'home' ? '/' : '/' + view.dataset.view + '/'),
+    page_title: view.dataset.title,
+    page_referrer: from
+  });
+  let current = first, context = page(first, referrer()), hello = false;
+  const layer = window.jkMetrics = [];
+  function tag() { layer.push(arguments); }
+  const send = name => tag('event', name, { ...context, send_to: id });
+  tag('consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied'
+  });
+  // The library can initialize a destination as soon as it sees 'js'. Keep
+  // the raw landing URL out of that first hit and send page views ourselves.
+  const defaults = {
+    send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+    allow_enhanced_conversions: false, ...context
+  };
+  tag('set', defaults);
+  tag('js', new Date());
+  tag('config', id, { ...defaults });
+  send('page_view');
+
+  // History changes for enlarged media leave the active page alone.
+  const changes = new MutationObserver(() => {
+    const next = active();
+    if (!next) return;
+    if (next !== current) {
+      current = next;
+      context = page(next, context.page_location);
+      tag('set', context);
+      tag('config', id, { update: true, send_page_view: false, ...context });
+      send('page_view');
+    }
+    const visible = !gate.hidden && current.dataset.view === 'home';
+    if (visible !== hello) {
+      hello = visible;
+      if (current.dataset.view === 'home') send(visible ? 'hello_shown' : 'hello_entered');
+    }
+  });
+  for (const element of [...views, gate]) changes.observe(element, { attributeFilter: ['hidden'] });
+
+  document.addEventListener('click', e => {
+    if (current.dataset.view !== 'home' || !gate.hidden) return;
+    const key = e.target.closest('.wallpaper-key');
+    if (key) send(key.getAttribute('aria-pressed') === 'true' ? 'show_wallpapers' : 'show_bridge');
+    const contact = e.target.closest('.foot a')?.getAttribute('aria-label');
+    if (['X', 'LinkedIn', 'GitHub', 'Email'].includes(contact)) send('contact_' + contact.toLowerCase());
+  });
+
+  // The same element moves between the article and its dialog. It loops on its own.
+  const film = document.querySelector('.play video');
+  const owner = film?.closest('main.view');
+  function started() {
+    if (owner !== active()) return;
+    film.removeEventListener('playing', started);
+    send('film_start');
+    const progress = () => {
+      if (owner !== active() || owner !== current || !(film.duration > 0)) return;
+      const fraction = film.currentTime / film.duration;
+      if (!half && fraction >= 0.5) { half = true; send('film_half'); }
+      if (fraction >= 0.9) {
+        send('film_90');
+        film.removeEventListener('timeupdate', progress);
+      }
+    };
+    let half = false;
+    film.addEventListener('timeupdate', progress);
+  }
+  film?.addEventListener('playing', started);
+
+  const script = document.createElement('script');
+  script.async = true;
+  script.referrerPolicy = 'no-referrer';
+  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id + '&l=jkMetrics';
+  document.head.append(script);
+})();
+</script>
 <script type="module" src="/js/site.js?v=6b2945b80f6c"></script></body></html>
