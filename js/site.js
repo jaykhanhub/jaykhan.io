@@ -164,8 +164,9 @@ const mac = (() => {
     if (!waiting) return; waiting = false; came = performance.now(); try { sessionStorage.setItem('jk-in', '1'); } catch { /* private window: it shows again next time */ }
     const from = box.style.transform; box.style.transform = ''; box.style.animationName = 'none'; gate.hidden = true; root.classList.remove('gated'); root.classList.add('entering'); setTimeout(() => root.classList.remove('entering'), 2000);
     const greeting = $('.greeting', tube);
-    if (still()) greeting.remove();
-    else greeting.animate([{opacity:1},{opacity:0}],{duration:340,easing:'ease-out'}).finished.then(() => greeting.remove());
+    const clearGreeting = () => greeting.remove();
+    if (still()) clearGreeting();
+    else greeting.animate([{opacity:1},{opacity:0}],{duration:340,easing:'ease-out',fill:'forwards'}).finished.then(clearGreeting, clearGreeting);
     const home = () => { zoom = 1; if (enabled) player?.(true, zoom); show(); };
     if (still()) home(); else box.animate([{ transform: from }, { transform: 'none' }], { id: 'glide', duration: 950, easing: 'cubic-bezier(.32,0,.12,1)' }).finished.then(home, home);
     begin(); setTimeout(free, current !== 'home' ? 0 : still() ? 300 : 950);

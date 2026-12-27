@@ -24,9 +24,9 @@ const sceneMs = sceneSeconds * 1000;
 const loopMs = sceneMs * scenes.length;
 
 const vertex = `#version 300 es
+layout(location=0) in vec2 point;
 void main(){
-  vec2 c=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
-  gl_Position=vec4(c*2.-1.,0.,1.);
+  gl_Position=vec4(point,0.,1.);
 }`;
 const fragment = `#version 300 es
 precision highp float;
@@ -463,6 +463,12 @@ export function createWallpaperRenderer(canvas) {
     throw new Error(logs.join(' ') || gl.getProgramInfoLog(program));
   }
   gl.useProgram(program);
+  // Bind the full-screen triangle once. Firefox can then draw it without
+  // emulating a missing vertex attribute on every frame.
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   const current = gl.getUniformLocation(program,'currentScene'), next = gl.getUniformLocation(program,'nextScene');
   const clock = gl.getUniformLocation(program,'clockTime'), size = gl.getUniformLocation(program,'size');
   let lastScene = -1;
